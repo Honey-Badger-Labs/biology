@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human Body</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%2305040b%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2710%27 fill=%27none%27 stroke=%27%23ff5468%27 stroke-width=%272%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%274%27 fill=%27%23ffc46b%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  everyday learning, hushed and exact, like the Unfolding / Quantum Verse / Higher Dimensions series
+   IDEA   an anatomist's particle atlas: one cloud of points that folds itself into a body, an organ, then the cell that does the work
+   PICTURE full-bleed particle figure; organs beat, breathe, fire and flow; tap one to dive Body > Organ > Micro
+   COLOUR night void #05040b, bone ink #ece8df; status colours: vital crimson, one-is-enough amber, with-treatment violet, can-live-without cyan
+   TYPE   Cormorant Garamond italic for names, IBM Plex Mono for the instrument text
+   LAYOUT wide: organ ladder left, figure centre, reading panel right. Narrow: figure on top, instrument strip pinned to the bottom, Info opens the detail */
+:root{
+  color-scheme:dark;
+  --void:#05040b;
+  --ink:#ece8df;
+  --dim:#9a97aa;
+  --line:rgba(236,232,223,.16);
+  --acc:#ff5468;
+  --vital:#ff5468;
+  --one:#ffc46b;
+  --med:#b48cff;
+  --without:#68e0ff;
+  --display:"Cormorant Garamond","Iowan Old Style",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --gx:50%;--gy:40%;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at var(--gx) var(--gy),color-mix(in srgb,var(--acc) 13%,transparent) 0,transparent 42%),var(--void);color:var(--ink);font-family:var(--mono);font-size:12.5px;line-height:1.55;overflow:hidden;-webkit-font-smoothing:antialiased;transition:background .8s}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.shade{text-shadow:0 0 2px rgba(5,4,11,.95),0 0 8px rgba(5,4,11,.85),0 1px 20px rgba(5,4,11,.7)}
+.mark{position:fixed;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;gap:12px;letter-spacing:.18em;text-transform:uppercase;font-size:10px;color:var(--dim);pointer-events:none;z-index:2}
+.mark b{color:var(--ink);font-weight:500}
+.readout{position:fixed;top:36px;left:16px;display:flex;flex-direction:column;gap:2px;pointer-events:none;z-index:2;max-width:calc(100vw - 32px)}
+#size{font-size:14px;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+#pow{font-size:11.5px;opacity:.85}
+#rate{color:#b1aec2;font-size:10.5px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.readout .chip{display:inline-block;margin:4px 0 2px;background:rgba(5,4,11,.6)}
+.ladder{position:fixed;left:16px;top:142px;bottom:20px;width:200px;overflow:auto;z-index:2;display:flex;flex-direction:column;gap:1px;scrollbar-width:thin}
+.ladder h3{margin:10px 0 3px;font:500 10px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#6f6c80}
+.ladder button{display:flex;align-items:center;gap:8px;justify-content:flex-start;text-align:left;border:0;padding:4px 6px;min-height:26px;min-width:0;letter-spacing:.02em;text-transform:none;font-size:11.5px;color:var(--dim);background:transparent}
+.ladder button i{width:7px;height:7px;border-radius:50%;flex:none;background:currentColor}
+.ladder button.on{color:var(--ink);background:rgba(236,232,223,.07)}
+.ladder button:hover{color:var(--ink)}
+.hud{position:fixed;left:0;right:0;bottom:0;padding:70px 16px 14px;z-index:3;background:linear-gradient(to top,rgba(5,4,11,.97) 0%,rgba(5,4,11,.93) 40%,rgba(5,4,11,.7) 70%,rgba(5,4,11,0) 100%)}
+.inner{width:100%;max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.read{display:flex;flex-direction:column;gap:7px;transition:opacity .45s ease,filter .45s ease,transform .6s cubic-bezier(.16,1,.3,1);text-shadow:0 0 2px rgba(5,4,11,.95),0 0 10px rgba(5,4,11,.9)}
+.read.out{opacity:0;filter:blur(8px);transform:translateY(.4em)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+h1{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.01em;margin:0 6px 0 0;text-wrap:balance}
+.chip{border:1px solid currentColor;border-radius:2px;padding:2px 7px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.meta{color:var(--dim);font-size:11.5px}
+.meta b{color:var(--ink);font-weight:500}
+.note{margin:0;max-width:76ch;color:#d3cfdc;font-size:13px}
+.details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 22px}
+.details h2,.tx h2{margin:0 0 3px;font:500 10px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.details p,.tx p{margin:0;color:var(--dim);font-size:12px}
+.tx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 22px;padding-top:9px;border-top:1px solid var(--line)}
+.tx .big{display:block;color:var(--ink);font-size:13px;margin-bottom:3px;white-space:nowrap}
+.bar{height:5px;background:rgba(236,232,223,.09);border-radius:3px;margin:4px 0 6px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.lvl{display:inline-block;padding:1px 6px;border-radius:2px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;border:1px solid currentColor;margin-bottom:4px}
+.ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button{font:inherit;color:var(--ink);background:rgba(5,4,11,.35);border:1px solid var(--line);border-radius:2px;padding:9px 12px;min-height:40px;min-width:44px;cursor:pointer;letter-spacing:.1em;text-transform:uppercase;font-size:10px}
+button:hover{border-color:var(--acc);color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.seg{display:flex}
+.seg button{border-radius:0;margin-left:-1px}
+.seg button:first-child{border-radius:2px 0 0 2px;margin-left:0}
+.seg button:last-child{border-radius:0 2px 2px 0}
+.sp{flex:1}
+.track{position:relative;padding-bottom:16px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--line)}
+input[type=range]::-moz-range-track{height:1px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--acc);margin-top:-9px;box-shadow:0 0 18px var(--acc)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--acc);box-shadow:0 0 18px var(--acc)}
+.ticks{position:absolute;left:9px;right:9px;bottom:0;height:14px;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.ticks i{position:absolute;transform:translateX(-50%);font-style:normal;cursor:pointer;white-space:nowrap}
+.ticks i:hover{color:var(--acc)}
+#info{display:none}
+.pause{position:fixed;z-index:4;left:16px;right:16px;top:142px;display:flex;justify-content:center;pointer-events:none}
+.pause[hidden]{display:none}
+.card{pointer-events:auto;max-width:560px;width:100%;background:rgba(5,4,11,.86);border:1px solid var(--line);border-radius:3px;padding:18px 20px 16px;box-shadow:0 0 60px color-mix(in srgb,var(--acc) 22%,transparent);animation:rise .7s cubic-bezier(.16,1,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.card .pk{color:var(--acc);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.card p{font-family:var(--display);font-style:italic;font-size:clamp(21px,2.6vw,27px);line-height:1.22;margin:8px 0 14px;color:var(--ink)}
+.pbar{height:2px;background:var(--line);margin-bottom:12px;overflow:hidden}
+.pbar i{display:block;height:100%;width:100%;background:var(--acc);transform-origin:left}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ledger{position:fixed;inset:0;z-index:6;background:rgba(5,4,11,.97);overflow:auto;padding:22px max(4vw,16px) 40px}
+.ledger[hidden]{display:none}
+.ledger .in{max-width:1120px;margin:0 auto}
+.lhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.ledger h2{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(30px,4.5vw,44px);line-height:1.05;margin:0}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px;margin:14px 0 18px}
+.tally div{border-top:2px solid currentColor;padding-top:6px}
+.tally b{display:block;font-family:var(--display);font-style:italic;font-weight:500;font-size:34px;line-height:1}
+.tally span{color:var(--dim);font-size:11.5px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th{font-weight:500;text-align:left;color:var(--dim);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid rgba(236,232,223,.07);vertical-align:top;color:#cfcbd8}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td .mini{display:block;height:3px;background:rgba(236,232,223,.08);margin-top:5px;min-width:90px}
+td .mini i{display:block;height:100%;background:var(--vital)}
+tr.go{cursor:pointer}
+tr.go:hover td{background:rgba(236,232,223,.04)}
+td a.nm{color:var(--ink);font-family:var(--display);font-style:italic;font-size:19px;text-decoration:none}
+.srcs{color:var(--dim);font-size:11.5px;margin-top:22px;columns:2 320px;column-gap:28px}
+.srcs p{margin:0 0 6px;break-inside:avoid}
+.srcs a{color:var(--dim)}
+.srcs a:hover{color:var(--acc)}
+@media (min-width:1100px){
+  .hud{left:auto;top:0;width:min(450px,36vw);padding:60px 22px 16px 26px;overflow:hidden;background:linear-gradient(to left,rgba(5,4,11,.96) 0%,rgba(5,4,11,.93) 78%,rgba(5,4,11,0) 100%)}
+  .inner{max-width:none;height:100%}
+  .read{flex:1 1 auto;min-height:0;overflow:auto;padding-right:8px;scrollbar-width:thin}
+  .pause{left:240px;right:min(470px,37vw)}
+  .ticks i.minor{display:none}
+  .details,.tx{grid-template-columns:1fr}
+  .read{gap:9px}
+}
+@media (max-width:1099px){
+  .ladder{display:none}
+  .read:not(.open) .details,.read:not(.open) .tx{display:none}
+  #info{display:inline-block}
+  .read.open{max-height:52vh;overflow:auto}
+}
+@media (max-width:760px){.details,.tx{grid-template-columns:1fr}}
+@media (max-width:600px){
+  .read:not(.open) .note{display:none}
+  h1{font-size:28px}
+  .hud{padding-top:36px}
+  #rate{display:none}
+  .seg button{padding:9px 9px}
+  .ticks i.minor{display:none}
+  table{font-size:12px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}
+  .stack td::before{content:attr(data-l);color:var(--dim);font-size:10px;letter-spacing:.08em;text-transform:uppercase;flex:none}
+  .stack td.n{text-align:right}
+}
+@media (prefers-reduced-motion:reduce){.read{transition:opacity .2s!important;filter:none!important;transform:none!important}.card{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A cloud of particles that forms a human body, then each organ, then its microscopic working unit"></canvas>
+<div class="mark shade"><span><b>Human Body</b></span><span>Particle atlas</span></div>
+<div class="readout shade"><span id="size">1.7 m · whole body</span><span id="pow">≈ 30–37 trillion human cells</span><span><span class="chip" id="lvchip">Body</span></span><span id="rate"></span></div>
+<nav class="ladder shade" id="ladder" aria-label="Organs"></nav>
+
+<div class="pause" id="pause" hidden>
+  <div class="card" role="dialog" aria-live="polite" aria-label="Pause for a fact">
+    <div class="pk" id="pk">Pause</div>
+    <p id="fact"></p>
+    <div class="pbar"><i id="pfill"></i></div>
+    <div class="prow"><span class="chip" id="ftag"></span><span class="row"><button id="fmore">Another</button><button id="fgo">Continue</button></span></div>
+  </div>
+</div>
+
+<div class="hud" id="hud">
+  <div class="inner">
+    <div class="read" id="read">
+      <div class="row"><h1 id="title">The human body</h1></div>
+      <div class="row" id="chips"></div>
+      <div class="meta" id="meta"></div>
+      <p class="note" id="note">Loading the atlas.</p>
+      <div class="details" id="details"></div>
+      <div class="tx" id="tx"></div>
+    </div>
+    <div class="ctl">
+      <button id="prev" aria-label="Previous organ">&#8249;</button>
+      <button id="play" aria-pressed="false">Tour</button>
+      <button id="next" aria-label="Next organ">&#8250;</button>
+      <div class="seg" role="group" aria-label="Zoom level"><button data-l="0" aria-pressed="true">Body</button><button data-l="1">Organ</button><button data-l="2">Micro</button></div>
+      <span class="sp"></span>
+      <button id="factb">Fact</button>
+      <button id="ledb">Ledger</button>
+      <button id="info" aria-expanded="false">Info</button>
+    </div>
+    <div class="track"><input type="range" id="sl" min="0" max="24" step="1" value="0" aria-label="Choose organ"><div class="ticks" id="ticks"></div></div>
+  </div>
+</div>
+
+<div class="ledger" id="ledger" hidden>
+  <div class="in">
+    <div class="lhead"><div><h2>The ledger: what you can live without</h2><p class="note" id="lsum"></p></div><button id="lclose">Close</button></div>
+    <div class="tally" id="tally"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Organ</th><th>Live without it?</th><th>Transplants a year</th><th>Artificial version</th><th>Shortage</th></tr></thead><tbody id="lbody"></tbody></table></div>
+    <div class="srcs">
+      <p>Figures are rounded, recent worldwide estimates. Transplant counts follow the Global Observatory on Donation and Transplantation; cell counts and surface areas follow the studies named on each organ.</p>
+      <p><a href="https://www.transplant-observatory.org">Global Observatory on Donation and Transplantation (GODT)</a></p>
+      <p><a href="https://www.organdonor.gov/learn/organ-donation-statistics">US HRSA, organ donation statistics</a></p>
+      <p><a href="https://www.who.int/news-room/fact-sheets/detail/blood-safety-and-availability">WHO, blood safety and availability</a></p>
+      <p>Gain P. et al., Global survey of corneal transplantation and eye banking, JAMA Ophthalmology, 2016</p>
+      <p>Sender R., Fuchs S., Milo R., Revised estimates for the number of human and bacteria cells in the body, PLoS Biology, 2016</p>
+      <p>Sender R., Milo R., The distribution of cellular turnover in the human body, Nature Medicine, 2021</p>
+      <p>Azevedo F. et al., Equal numbers of neuronal and nonneuronal cells make the human brain, J Comp Neurol, 2009</p>
+      <p>Bergmann O. et al., Evidence for cardiomyocyte renewal in humans, Science, 2009</p>
+      <p>Ochs M. et al., The number of alveoli in the human lung, Am J Respir Crit Care Med, 2004</p>
+      <p>Helander H., Fändriks L., Surface area of the digestive tract, revisited, Scand J Gastroenterol, 2014</p>
+      <p>Smith H. et al., Multiple independent appearances of the caecal appendix in mammalian evolution, Evolutionary Biology, 2013</p>
+      <p>Ilardo M. et al., Physiological and genetic adaptations to diving in sea nomads, Cell, 2018</p>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const D=[
+{id:'body',name:'The human body',reg:'Whole body',sys:'Eleven organ systems',st:null,live:'',size:'1.7 m · 70 kg reference adult',cells:'≈ 30–37 trillion human cells',
+note:'Tens of trillions of cells of about 200 types, built into tissues, organs and eleven systems. Tap an organ on the figure or pick one from the list, then dive from the whole organ to the unit that does its work. Each organ tells you whether you can live without it, how often it is transplanted and whether anything artificial can stand in.',
+comp:'About 60% water. Six elements make up 99% of your mass: oxygen 65%, carbon 18%, hydrogen 10%, nitrogen 3%, calcium 1.5%, phosphorus 1%.',
+chars:'You replace about 330 billion cells a day, roughly 1% of you (Sender & Milo, 2021). Blood cells dominate by number; muscle and fat by mass.',
+func:'Nervous and endocrine systems control; heart, vessels and lungs supply; gut and kidneys fuel and clean; immune system and skin defend; muscle and bone move you.',
+tx:{n:172000,c:'≈ 172,000 organ transplants a year',t:'About 172,000 solid organ transplants a year worldwide (GODT, 2023), thought to meet only around a tenth of the need.'},
+syn:['Partial','Machines stand in for kidneys, hearts and lungs for a while. Only a few organs have a lasting artificial substitute.'],
+sh:['Crucial','In the US alone more than 100,000 people are on the transplant list, and about 17 die each day waiting.'],
+facts:['By number you are roughly half microbe: about 38 trillion bacteria live alongside about 30 trillion human cells (Sender, Fuchs & Milo, 2016).','You can live without your spleen, gallbladder, appendix, stomach, colon, bladder, reproductive organs, one kidney and one lung. The liver can lose two thirds and grow back.'],
+micro:['cell','A typical cell','10–30 µm',9],gen:'all',k:0,col:'#ff5468'},
+
+{id:'brain',name:'Brain',reg:'Head and neck',sys:'Nervous system',st:'vital',live:'No. Brain death is legal death in most countries.',size:'≈ 1.35 kg · 15 cm front to back',cells:'≈ 86 billion neurons, a similar number of glia',
+note:'The most energy-hungry organ for its size: 2% of body mass using about 20% of resting energy, around 20 watts. Folding packs a cortex of about a quarter of a square metre into the skull.',
+comp:'About 75% water; by dry weight around 60% fat, much of it the myelin that insulates nerve fibres. Grey matter holds cell bodies, white matter the wiring.',
+chars:'No pain receptors in the tissue itself. It cannot store oxygen: within about 4 to 6 minutes of lost blood flow, permanent damage begins.',
+func:'Perception, movement, memory, language and emotion. The brainstem runs breathing and heart rate; the hypothalamus and pituitary steer the hormone system.',
+tx:{n:0,t:'Never transplanted. Donors are usually declared dead by brain criteria, so the brain defines donation rather than being given.'},
+syn:['Assist','No replacement. Brain-computer interfaces let some paralysed people type or move a cursor; deep brain stimulation calms Parkinson’s tremor.'],
+sh:['None','Not applicable.'],
+facts:['Children who have had half the brain removed (hemispherectomy) for severe epilepsy often walk, talk and go to school: the other half takes over much of the work.','Because brain tissue cannot feel pain, some tumour and epilepsy operations are done with the patient awake and talking, so surgeons can map what to spare.'],
+micro:['neuron','Neuron','cell body 10–100 µm · axon up to 1 m',3],gen:'brain',at:[0,1.5,0,.17],w:1.5,k:3,col:'#f2b0c4'},
+
+{id:'eyes',name:'Eyes',reg:'Head and neck',sys:'Nervous system · senses',st:'without',live:'Yes. Many people live full lives blind; losing one eye costs mainly depth perception.',size:'24 mm across · 7.5 g each',cells:'≈ 120 million rods, 6 million cones per eye',
+note:'A fluid-filled camera whose lens changes shape to focus. The retina is brain tissue that grew outward during development, and it starts processing the picture before it leaves the eye.',
+comp:'Tough white sclera, a clear cornea in front, a jelly-filled interior, and the retina lining the back: rods for dim light, cones for colour, packed into the 1.5 mm fovea.',
+chars:'The cornea has no blood vessels and takes oxygen straight from the air, which is why it is the easiest tissue to transplant. Each eye has a blind spot where the optic nerve leaves.',
+func:'Focuses light, adapts across about a billionfold range of brightness, and sends about a million optic nerve fibres to the brain.',
+tx:{n:185000,c:'≈ 185,000 cornea transplants a year',t:'About 185,000 cornea transplants a year in 116 countries (Gain et al., 2016). The first whole-eye transplant was done at NYU in 2023; it did not restore sight.'},
+syn:['Partial','Artificial lenses replace clouded ones in tens of millions of cataract operations a year; artificial corneas exist for eyes that reject donors; retinal implants give only rough light vision.'],
+sh:['Crucial','About 12.7 million people need a cornea, and only one is available for every 70 needed.'],
+facts:['The plastic lens fitted in cataract surgery may be the most common artificial body part on Earth.','Corneas can be transplanted between almost anyone without tissue matching, because no blood supply brings immune cells to them.'],
+micro:['retina','Rods and cones','rods ≈ 2 µm wide · cones up to 6 µm',9],gen:'eyes',at:[0,1.44,.15,1],w:.5,k:9,col:'#68e0ff'},
+
+{id:'ears',name:'Ears',reg:'Head and neck',sys:'Nervous system · senses',st:'without',live:'Yes. Deafness is not life-threatening, though the inner ear also keeps your balance.',size:'cochlea ≈ 9 mm · smallest bone 3 mm',cells:'≈ 15,000 hair cells per cochlea',
+note:'Sound pushes the eardrum, three tiny bones lever the pressure up about twentyfold, and fluid waves in the snail-shaped cochlea bend hair cells tuned to different pitches.',
+comp:'Outer ear and canal, the eardrum, the ossicles (hammer, anvil and stirrup, the smallest bone in the body) and the fluid-filled bony labyrinth of cochlea and balance canals.',
+chars:'Hair cells do not regrow in humans, so noise damage is permanent. Three semicircular canals at right angles sense head rotation in every plane.',
+func:'Hearing from about 20 Hz to 20 kHz in the young, plus balance and the sense of acceleration and gravity.',
+tx:{n:0,t:'Not transplanted. The ossicles are occasionally replaced with grafts or small prostheses.'},
+syn:['Implant','Cochlear implants bypass dead hair cells and stimulate the hearing nerve directly. Well over a million have been fitted: the most successful neural prosthesis so far.'],
+sh:['None','No donor shortage; the limit is cost and access to implants.'],
+facts:['The stapedius, which damps the stirrup bone against loud sounds, is the smallest skeletal muscle in the body, about 1 mm long.','Children given cochlear implants as babies often develop spoken language on the usual schedule.'],
+micro:['hair','Hair cells','stereocilia 1–8 µm tall',6],gen:'ears',at:[0,1.43,0,1],w:.5,k:6,col:'#ffd27a'},
+
+{id:'thyroid',name:'Thyroid',reg:'Head and neck',sys:'Endocrine system',st:'med',live:'Yes, with one daily hormone tablet for life.',size:'≈ 5 cm wide · 20–25 g',cells:'Millions of follicles, each a hollow ball of cells',
+note:'A butterfly wrapped around the windpipe that sets the body’s metabolic pace. It is the only tissue that hoards iodine, which it builds into its hormones.',
+comp:'Two lobes joined by a bridge, the isthmus. Inside, follicles filled with colloid, a protein store holding weeks of hormone. Four pea-sized parathyroid glands sit on its back.',
+chars:'Too little hormone slows heart, gut and thought; too much makes the heart race and weight fall. The parathyroids, not the thyroid, control blood calcium day to day.',
+func:'Releases T4 and T3 to set how fast cells burn fuel, and calcitonin, which lowers blood calcium.',
+tx:{n:0,t:'Not transplanted. Parathyroid tissue has occasionally been transplanted experimentally.'},
+syn:['Pill','Levothyroxine, a synthetic T4, fully replaces the gland’s output and is among the most prescribed drugs in the US.'],
+sh:['None','No shortage: the replacement is a cheap pill.'],
+facts:['Iodised salt was introduced in the 1920s to prevent goitre, a swollen thyroid caused by too little iodine. It remains one of the cheapest public health measures ever.','The thyroid stores enough hormone for several weeks, so the effects of losing it creep in slowly.'],
+micro:['follicle','Thyroid follicles','50–500 µm across',7],gen:'thyroid',at:[0,1.12,.07,.07],w:.4,k:7,col:'#e57a9a'},
+
+{id:'heart',name:'Heart',reg:'Chest',sys:'Cardiovascular system',st:'vital',live:'No. Machines can stand in for weeks or years, but not for good.',size:'≈ 12 cm · 250–350 g, about a fist',cells:'≈ 2–3 billion heart muscle cells',
+note:'A pump that beats about 100,000 times a day and moves around 7,000 litres of blood. It makes its own rhythm: a transplanted heart beats even though its nerves have been cut.',
+comp:'Four chambers of cardiac muscle, four valves of tough connective tissue, its own coronary arteries, and a built-in pacemaker, the sinoatrial node.',
+chars:'Heart muscle cells barely renew: about 1% a year in young adults, less with age (Bergmann et al., 2009). That is why a heart attack leaves a permanent scar.',
+func:'The right side sends blood through the lungs, the left side to the rest of the body, about 5 litres a minute at rest and over 20 in hard exercise.',
+tx:{n:9000,t:'About 9,000 heart transplants a year worldwide; the first was in Cape Town in 1967. Pig hearts were transplanted into two living patients in 2022 and 2023.'},
+syn:['Bridge','Total artificial hearts, including a magnetically levitated titanium pump first implanted in 2024, keep patients alive until a donor heart arrives. Pumps that assist the left ventricle can run for years.'],
+sh:['Crucial','Thousands wait on lists. Donor hearts must be transplanted within about 4 to 6 hours, though warm perfusion machines now stretch the window.'],
+facts:['A transplanted heart has no nerve link to the brain, so in exercise it speeds up only slowly, when adrenaline in the blood reaches it.','Over a lifetime the heart beats about 2.5 to 3 billion times, never resting for more than a fraction of a second.'],
+micro:['cardio','Cardiomyocytes','≈ 100 µm long · sarcomeres ≈ 2 µm',8],gen:'heart',at:[.05,.7,.05,.11],w:1.3,k:1,col:'#ff3b4e'},
+
+{id:'lungs',name:'Lungs',reg:'Chest',sys:'Respiratory system',st:'one',live:'You can live with one. With none, only a machine keeps you alive, for days to weeks.',size:'≈ 1.3 kg together · right 3 lobes, left 2',cells:'≈ 480 million alveoli (Ochs et al., 2004)',
+note:'Two sponges whose airways branch about 23 times, ending in air sacs with a combined surface of about 70 square metres, where air and blood are separated by about half a micrometre.',
+comp:'Branching bronchi and bronchioles, about half a billion alveoli, a dense mesh of capillaries, and surfactant that stops the tiny sacs collapsing.',
+chars:'The left lung is smaller, leaving room for the heart. Lungs have no muscle of their own: the diaphragm and rib muscles pull them open.',
+func:'Take in oxygen and release carbon dioxide 12 to 20 times a minute, help set blood acidity, and trap small clots before they reach the brain.',
+tx:{n:7000,c:'≈ 6,000–7,000 transplants a year',t:'About 6,000 to 7,000 lung transplants a year worldwide. Median survival is around 6 to 7 years, the shortest of the major organs.'},
+syn:['Bridge','ECMO machines oxygenate blood outside the body for days or weeks. No implantable artificial lung exists yet.'],
+sh:['Crucial','Few donor lungs are usable because they are often injured around the time of death. Machines that ventilate and repair lungs outside the body are rescuing more.'],
+facts:['Lungs have the poorest long-term transplant survival because they are open to the outside air and every germ in it.','Spread flat, the gas-exchange surface of your lungs would cover about a quarter of a tennis court.'],
+micro:['alveoli','Alveoli','≈ 0.2 mm across',2],gen:'lungs',at:[0,.7,0,.3],w:2,k:2,col:'#ff9fb0'},
+
+{id:'liver',name:'Liver',reg:'Abdomen',sys:'Digestive system',st:'vital',live:'No, but you can lose about two thirds of it and it grows back.',size:'≈ 1.5 kg · the largest internal organ',cells:'≈ 50,000–100,000 lobules; hepatocytes fill 80% of it',
+note:'A chemical works with a double blood supply: about three quarters arrives straight from the gut through the portal vein, loaded with what you just absorbed, before the rest of the body sees it.',
+comp:'Plates of hepatocytes around tiny blood channels (sinusoids), bile ducts, resident immune cells (Kupffer cells) and a fibrous capsule.',
+chars:'Regenerates faster than any other organ: after a living donor gives part of theirs, both pieces grow back close to full size within weeks to months.',
+func:'Clears drugs and toxins, makes bile, blood proteins and clotting factors, stores sugar as glycogen and recycles the haem of old red cells.',
+tx:{n:40000,t:'About 40,000 liver transplants a year worldwide. One donor liver can be split between an adult and a child.'},
+syn:['Bridge','No artificial liver. Albumin dialysis supports failing livers for days, and perfusion machines keep donor livers working outside the body for longer.'],
+sh:['Crucial','Waiting lists far outnumber donors. Living donation of part of a liver eases the gap but does not close it.'],
+facts:['The liver does several hundred jobs at once; no machine has come close to doing them together.','In Greek myth Prometheus’s liver was eaten each day and regrew each night. The real organ regrows too, just not overnight.'],
+micro:['lobule','Liver lobule','≈ 1 mm across',0],gen:'liver',at:[-.08,.42,.03,.17],w:1.4,k:9,col:'#e06a4f'},
+
+{id:'gallbladder',name:'Gallbladder',reg:'Abdomen',sys:'Digestive system',st:'without',live:'Yes. Bile then trickles straight from liver to gut.',size:'7–10 cm · holds 30–50 mL',cells:'Lined with tall columnar epithelium',
+note:'A pear-shaped pouch under the liver that stores bile, concentrates it five- to tenfold, and squeezes it into the gut when a fatty meal arrives.',
+comp:'A thin muscular sac lined with folded mucosa, joined by the cystic duct to the common bile duct.',
+chars:'Concentrated bile can crystallise into gallstones; about 10–15% of adults in Western countries have them, most without symptoms.',
+func:'Times the release of bile salts, which break fat into droplets so enzymes can digest it.',
+tx:{n:0,t:'Never transplanted. It is among the most often removed organs: hundreds of thousands of operations a year in the US alone.'},
+syn:['Not needed','Nothing replaces it; the bile ducts simply carry bile continuously.'],
+sh:['None','Not applicable.'],
+facts:['After gallbladder removal most people eat normally; some find very fatty meals harder to digest.','Gallstones range from grains of sand to the size of a golf ball.'],
+micro:['folds','Mucosal folds','columnar cells ≈ 30 µm tall',7],gen:'gall',at:[-.06,.33,.11,.05],w:.3,k:7,col:'#7bd389'},
+
+{id:'stomach',name:'Stomach',reg:'Abdomen',sys:'Digestive system',st:'without',live:'Yes. After total gastrectomy the oesophagus is joined to the intestine; people eat small, frequent meals.',size:'≈ 25 cm · holds 1 L, stretches to 3–4 L',cells:'≈ 35 million gastric glands',
+note:'A muscular bag that churns food with acid of pH 1.5 to 3.5, strong enough to kill most microbes and start breaking down protein.',
+comp:'Three layers of muscle and a mucous lining dotted with gastric pits, where glands make acid, pepsin and intrinsic factor.',
+chars:'It protects itself with thick mucus and renews its surface cells every few days. Without its intrinsic factor you cannot absorb vitamin B12, so people without a stomach need B12 injections.',
+func:'Stores and mixes food, starts protein digestion, kills pathogens and lets chyme into the duodenum a little at a time.',
+tx:{n:0,t:'Transplanted only as part of a multi-organ graft with the intestine, a few dozen times a year.'},
+syn:['Not needed','Surgeons make a small pouch from intestine instead.'],
+sh:['None','Not applicable.'],
+facts:['Ulcers were blamed on stress until Barry Marshall drank a culture of Helicobacter pylori in 1984 to show bacteria cause them. It earned a Nobel Prize.','Your stomach lining replaces its surface every few days, so the acid never gets the chance to digest it.'],
+micro:['pits','Gastric pits and glands','glands ≈ 0.5 mm deep',7],gen:'stomach',at:[.1,.38,.06,.14],w:1,k:5,col:'#f08a6c'},
+
+{id:'spleen',name:'Spleen',reg:'Abdomen',sys:'Lymphatic and immune system',st:'without',live:'Yes, with a lifelong higher risk of severe infection, so vaccines are needed.',size:'≈ 12 cm · 150 g',cells:'Red pulp filters blood; white pulp is immune tissue',
+note:'Blood’s quality control. Red cells must squeeze through slits narrower than themselves; old, stiff ones fail and are broken down.',
+comp:'Red pulp, a sponge of blood-filled cords and sinuses, and white pulp, islands of immune cells around small arteries, in a thin capsule.',
+chars:'Soft and easily ruptured by a blow to the left ribs, which is why it is often removed after accidents. About 10–30% of people have a small extra spleen.',
+func:'Removes worn red cells and recycles their iron, filters bacteria out of blood and keeps a reserve of monocytes and platelets.',
+tx:{n:0,t:'Not transplanted as a treatment.'},
+syn:['Not needed','Vaccines against pneumococcus, meningococcus and Hib cover the main risk after removal.'],
+sh:['None','Not applicable.'],
+facts:['Bajau sea nomads, who free-dive for a living, have spleens about 50% larger than their neighbours, squeezing out extra red cells on each dive (Ilardo et al., 2018).','A red cell passes through the spleen’s slits thousands of times in its 120-day life.'],
+micro:['rbc','Red pulp','slits ≈ 1 µm · red cells 7.5 µm',10],gen:'spleen',at:[.22,.42,-.05,.07],w:.5,k:9,col:'#a35bd6'},
+
+{id:'pancreas',name:'Pancreas',reg:'Abdomen',sys:'Digestive and endocrine',st:'med',live:'Yes, with insulin and enzyme capsules taken with every meal.',size:'≈ 15 cm · 80 g',cells:'≈ 1 million islets of Langerhans, 1–2% of its mass',
+note:'Two organs in one. Most of it makes about 1.5 litres of digestive juice a day; scattered islands of cells make insulin and glucagon to hold blood sugar steady.',
+comp:'Acinar cells grouped like grapes around ducts, plus endocrine islets of alpha, beta, delta and other cells.',
+chars:'Its enzymes are made inactive and switched on only in the gut. If they switch on inside the organ it digests itself: acute pancreatitis.',
+func:'Neutralises stomach acid with bicarbonate, digests fat, protein and starch, and sets blood glucose through insulin and glucagon.',
+tx:{n:2500,c:'≈ 2,500 transplants a year',t:'About 2,500 pancreas transplants a year, mostly with a kidney for people with type 1 diabetes. Donor islets can be infused into the liver instead.'},
+syn:['Device','An artificial pancreas exists for the hormone half: a glucose sensor, an insulin pump and an algorithm that doses automatically. Stem-cell-grown islets have freed some trial patients from insulin.'],
+sh:['Serious','Donor pancreases are scarce and fragile, and many cannot be used. Lab-grown islets could remove the shortage.'],
+facts:['Insulin was first given to a patient in 1922, a 14-year-old boy in Toronto. Before that, type 1 diabetes killed within months.','The “artificial pancreas” is already worn on the skin: sensor, pump and software closing the loop that islets once closed.'],
+micro:['islet','Islet of Langerhans','50–500 µm',9],gen:'pancreas',at:[.02,.28,-.03,.13],w:.7,k:9,col:'#f2c67a'},
+
+{id:'adrenals',name:'Adrenal glands',reg:'Abdomen',sys:'Endocrine system',st:'med',live:'Yes, with daily steroid tablets and extra doses when ill or injured.',size:'≈ 5 cm · 4–5 g each',cells:'Cortex in three layers around a medulla',
+note:'Two caps on the kidneys that run the stress response. The outer cortex makes steroid hormones; the inner medulla is a modified nerve cluster that releases adrenaline in seconds.',
+comp:'Cortex in three zones: glomerulosa (aldosterone), fasciculata (cortisol), reticularis (androgens), around a medulla of chromaffin cells.',
+chars:'Among the most blood-rich tissues for their size. Losing them untreated causes adrenal crisis, a collapse of blood pressure that can kill within hours.',
+func:'Cortisol mobilises fuel and tempers inflammation, aldosterone holds salt and water, adrenaline readies heart and muscles for action.',
+tx:{n:0,t:'Not transplanted in routine practice.'},
+syn:['Pill','Hydrocortisone and fludrocortisone tablets replace the cortex. Adrenaline from the medulla is not needed to survive.'],
+sh:['None','Not applicable.'],
+facts:['People without working adrenal glands carry an emergency hydrocortisone injection, because the body cannot raise cortisol for an accident or infection by itself.','Adrenaline was the first hormone ever purified, in 1901.'],
+micro:['cortex','Adrenal zones','cortex ≈ 1–2 mm thick',7],gen:'adrenals',at:[0,.2,-.08,.26],w:.4,k:7,col:'#f5b041'},
+
+{id:'kidneys',name:'Kidneys',reg:'Abdomen',sys:'Urinary system',st:'one',live:'One healthy kidney is enough. With none, dialysis keeps you alive for years.',size:'≈ 11–12 cm · 150 g each',cells:'≈ 1 million nephrons each (200,000 to over 2 million)',
+note:'Filters that process about 180 litres of plasma a day and return all but 1 to 2 litres of it. They take about a fifth of the heart’s output.',
+comp:'An outer cortex of filtering glomeruli and an inner medulla of looping tubules arranged in pyramids, draining to the renal pelvis and ureter.',
+chars:'Nephrons do not regenerate; after about 40, filtering capacity falls by roughly 1% a year.',
+func:'Remove waste and excess salt, set blood pressure and acidity, and make erythropoietin, which drives red cell production, and active vitamin D.',
+tx:{n:110000,t:'The most transplanted organ: about 110,000 a year worldwide. The first success was between identical twins in Boston in 1954. Pig kidneys have worked for months in living patients since 2024.'},
+syn:['Machine','Dialysis replaces filtering for millions of people, typically three sessions a week, but not the hormones. Implantable artificial kidneys are in development.'],
+sh:['Crucial','Most people on transplant lists are waiting for a kidney: about 90,000 in the US alone.'],
+facts:['A kidney transplant usually leaves your own kidneys where they are. The new one goes low in the abdomen, so many recipients have three.','Living kidney donors have a normal life expectancy; the remaining kidney grows to take on much of the work.'],
+micro:['nephron','Nephron','3–5 cm of tubule each',4],gen:'kidneys',at:[0,.2,-.08,.26],w:1,k:4,col:'#d0506a'},
+
+{id:'smallint',name:'Small intestine',reg:'Abdomen',sys:'Digestive system',st:'med',live:'Not without some of it, unless fed through a vein; people live for years on intravenous nutrition.',size:'≈ 6–7 m long · 2.5 cm wide',cells:'Lining replaced every 3–5 days',
+note:'Where almost all digestion and absorption happen. Folds, finger-like villi and microvilli give an absorbing surface of about 30 square metres, roughly half a badminton court (Helander & Fändriks, 2014).',
+comp:'Duodenum, jejunum and ileum: a muscular tube lined with villi, each with blood capillaries and a lymph vessel, plus the body’s largest concentration of immune tissue.',
+chars:'Its lining is the fastest-renewing tissue in the body. The old “tennis court” figure for its area was an overestimate.',
+func:'Finishes digesting protein, fat and carbohydrate with pancreatic enzymes and bile, then absorbs nutrients, water, vitamins and minerals.',
+tx:{n:200,c:'≈ 200 transplants a year',t:'Around 200 intestinal transplants a year worldwide, among the hardest because the gut is full of immune cells and bacteria.'},
+syn:['Drip','Parenteral nutrition feeds the body through a vein, bypassing the gut, for months or years.'],
+sh:['Low','Few patients need one; outcomes rather than donors are the limit.'],
+facts:['It is called small for its width. At 6–7 metres it is about four times longer than the large intestine.','Stem cells at the base of each crypt divide constantly, rebuilding the whole lining in under a week.'],
+micro:['villi','Villi','0.5–1 mm tall',6],gen:'smallint',at:[0,.02,.05,.2],w:1.5,k:5,col:'#f4a989'},
+
+{id:'colon',name:'Large intestine',reg:'Abdomen',sys:'Digestive system',st:'without',live:'Yes. After a colectomy the small intestine is brought to the skin as an ileostomy, or joined to the rectum.',size:'≈ 1.5 m · 6 cm wide',cells:'Home to most of your ≈ 38 trillion bacteria',
+note:'The last stretch of gut, where water is pulled back and a dense ecosystem of bacteria ferments the fibre you could not digest.',
+comp:'Caecum, ascending, transverse, descending and sigmoid colon, then rectum. Bands of muscle bunch it into pouches called haustra.',
+chars:'Bacteria here make short-chain fatty acids that feed the colon’s own lining, plus vitamin K and some B vitamins.',
+func:'Reabsorbs water and salt, compacts and stores stool, and hosts the microbiome that helps train the immune system.',
+tx:{n:0,c:'Its microbes are transplanted',t:'The organ itself is not transplanted, but its microbes are: faecal microbiota transplants cure most recurrent C. difficile infections.'},
+syn:['Not needed','An ileostomy bag takes over its storage role.'],
+sh:['None','Stool banks screen donors strictly and few volunteers pass.'],
+facts:['Faecal transplants were described in 4th-century China as “yellow soup”. Standardised versions are now approved in the US.','Bacteria, living and dead, make up a large share of the dry weight of stool.'],
+micro:['crypts','Colonic crypts','≈ 0.4 mm deep',9],gen:'colon',at:[0,-.02,.03,.27],w:1.3,k:5,col:'#d9876b'},
+
+{id:'appendix',name:'Appendix',reg:'Abdomen',sys:'Digestive and immune',st:'without',live:'Yes. Removal has no known ill effect.',size:'5–10 cm · pencil-thin',cells:'Packed with lymphoid follicles',
+note:'Long called useless, it is now thought to be a safe house for gut bacteria that can repopulate the colon after illness, and a training ground for immune cells.',
+comp:'A blind-ended tube off the caecum, lined with mucosa and packed with lymphoid tissue.',
+chars:'A blockage causes appendicitis, which can burst within 48 to 72 hours. Some uncomplicated cases are now treated with antibiotics alone.',
+func:'Immune sampling of gut contents and, probably, a reserve of beneficial bacteria.',
+tx:{n:0,t:'Not transplanted. About 300,000 appendix removals a year in the US.'},
+syn:['Not needed','Nothing replaces it.'],
+sh:['None','Not applicable.'],
+facts:['The appendix has evolved independently at least 30 times in mammals, a strong hint that it is useful (Smith et al., 2013).','Surgeons sometimes reuse the appendix to build a new channel for emptying the bladder, the Mitrofanoff procedure.'],
+micro:['node','Lymphoid follicles','≈ 1 mm',9],gen:'appendix',at:[-.17,-.17,.06,.05],w:.3,k:9,col:'#f0a37a'},
+
+{id:'bladder',name:'Bladder',reg:'Pelvis',sys:'Urinary system',st:'without',live:'Yes. Surgeons build a new bladder from intestine, or divert urine to a bag.',size:'holds 400–600 mL',cells:'Urothelium stretches without leaking',
+note:'A muscular balloon lined with a waterproof layer of umbrella cells that flatten as it fills. Stretch sensors start asking you to go at around 200 to 300 mL.',
+comp:'Detrusor smooth muscle, the urothelium (a layered, stretchy lining) and two sphincters, one under voluntary control.',
+chars:'Urine is about 95% water. The lining is one of the most watertight barriers in the body.',
+func:'Stores urine from the kidneys and empties it on command.',
+tx:{n:1,c:'First transplant in 2025',t:'The first human bladder transplant was performed at UCLA in May 2025. Bladders grown in the lab from patients’ own cells were implanted from 1999.'},
+syn:['Rebuilt','A neobladder made from a loop of the patient’s own intestine is the standard replacement.'],
+sh:['None','Not applicable.'],
+facts:['In 1999 Anthony Atala’s team implanted bladders grown from patients’ own cells on a scaffold: among the first lab-grown organs in people.','You can hold on for a while because the outer sphincter is skeletal muscle under conscious control.'],
+micro:['uro','Urothelium','umbrella cells up to 100 µm',7],gen:'bladder',at:[0,-.31,.06,.07],w:.5,k:7,col:'#f2d36b'},
+
+{id:'repro',name:'Reproductive organs',reg:'Pelvis',sys:'Reproductive system',st:'without',live:'Yes. Removal ends fertility, and lost ovary or testis hormones may need replacing.',size:'uterus ≈ 7 cm, 60 g; ≈ 1 kg at term',cells:'1–2 million egg follicles at birth; 300–400 ovulated',
+note:'The only organs needed for the species rather than the individual. Ovaries and testes are also hormone glands that drive puberty, bone strength and much else.',
+comp:'Uterus: a thick wall of smooth muscle and a lining that rebuilds each cycle. Ovaries: follicles in a fibrous stroma. Testes: coiled seminiferous tubules.',
+chars:'In pregnancy the uterus grows from the size of a pear to hold a full-term baby, then shrinks back within about six weeks.',
+func:'Make eggs and sperm and the sex hormones oestrogen, progesterone and testosterone, and carry a pregnancy.',
+tx:{n:40,c:'Dozens of uterus transplants a year',t:'Uterus transplants have led to births since 2014, first in Sweden, and well over a hundred have been performed. Testis and penile transplants are rare.'},
+syn:['Hormones','Hormone replacement covers the endocrine role. Artificial wombs have supported premature lambs for weeks (2017) but not humans.'],
+sh:['Low','Many uterus donors are living, often the recipient’s mother.'],
+facts:['Some babies have been born from the very uterus that once carried their mother, transplanted from grandmother to mother.','A girl is born with all the eggs she will ever have; most degenerate before puberty.'],
+micro:['ovum','Ovarian follicle','up to ≈ 2 cm when ripe · egg 0.1 mm',7],gen:'repro',at:[0,-.24,.0,.11],w:.7,k:7,col:'#ff9ad5'},
+
+{id:'nerves',name:'Spinal cord and nerves',reg:'Throughout',sys:'Nervous system',st:'vital',live:'No. The cord carries every signal between brain and body; damage high in the neck can stop breathing.',size:'cord ≈ 45 cm · 31 pairs of spinal nerves',cells:'Single axons up to about 1 m long',
+note:'A cable the width of a finger runs from the brainstem to the small of the back, and spinal nerves fan out to every limb and organ. Reflexes are handled in the cord before the brain hears about them.',
+comp:'A butterfly of grey matter wrapped in white-matter tracts; nerves are bundles of axons sheathed in myelin and connective tissue.',
+chars:'Large myelinated fibres carry signals at up to about 120 m/s, around 430 km/h. Peripheral nerves regrow about 1 mm a day; the cord barely regenerates.',
+func:'Carries commands out and sensation in, runs reflexes, and through the autonomic nerves controls gut, heart rate and sweating without thought.',
+tx:{n:0,t:'The cord cannot be transplanted. Damaged peripheral nerves are bridged with grafts, usually a sensory nerve from the patient’s own leg.'},
+syn:['Assist','Electrical stimulation of the cord has let some people with paralysis stand and take steps again (EPFL, 2018 and 2022); synthetic conduits bridge short nerve gaps.'],
+sh:['None','Not applicable.'],
+facts:['Your longest cells are nerve cells: one axon runs from the base of the spine to the big toe, about a metre.','The knee-jerk reflex never reaches the brain. The loop is a sensory and a motor nerve meeting in the spinal cord.'],
+micro:['axon','Myelinated axon','1–20 µm across · nodes every ≈ 1 mm',3],gen:'nerves',sysg:1,k:3,col:'#ffd77a'},
+
+{id:'blood',name:'Blood and marrow',reg:'Throughout',sys:'Cardiovascular and immune',st:'vital',live:'No. Losing about 40% of your blood volume is life-threatening.',size:'≈ 5 L of blood · marrow ≈ 4% of body mass',cells:'≈ 25 trillion red cells, most of your cells by number',
+note:'A liquid organ. Red marrow in the spine, ribs, pelvis and skull makes about 200 billion red cells a day, and each lives about 120 days.',
+comp:'About 55% plasma (water, salts, proteins), 45% red cells, and under 1% white cells and platelets.',
+chars:'Red cells have no nucleus, leaving room for haemoglobin: each carries about 270 million haemoglobin molecules.',
+func:'Carries oxygen, nutrients, hormones and heat; clots to seal wounds; brings immune cells to every tissue.',
+tx:{n:118500000,c:'≈ 118 million donations a year',t:'About 118 million blood donations a year (WHO), and tens of thousands of bone marrow (stem cell) transplants for leukaemia and other diseases.'},
+syn:['Trial','No approved blood substitute. Lab-grown red cells were first transfused into volunteers in 2022.'],
+sh:['Serious','Blood banks run short every year, and patients from minority ethnic backgrounds are far less likely to find a matched marrow donor.'],
+facts:['Red cells make up most of your cells by number but only a few percent of your cell mass.','Donated red cells keep about 42 days in the fridge, platelets only 5 to 7, which is why platelet donors are always needed.'],
+micro:['rbc','Red blood cells','7.5 µm across · 2 µm thick',10],gen:'blood',sysg:1,k:4,col:'#ff3b4e'},
+
+{id:'lymph',name:'Lymph and immune system',reg:'Throughout',sys:'Lymphatic and immune system',st:'vital',live:'The system, no. The thymus can be removed in adults, and single lymph nodes come out routinely.',size:'≈ 600 lymph nodes · thymus ≈ 30 g at puberty',cells:'Trillions of white blood cells',
+note:'A second circulation with no pump. Lymph drains fluid from the tissues through bean-shaped nodes, where immune cells inspect it, and back into the veins near the neck.',
+comp:'Thin-walled vessels with one-way valves, about 600 nodes, the thymus behind the breastbone, the tonsils, the spleen and patches of tissue in the gut wall.',
+chars:'Moved only by muscles squeezing and breathing, so lymph pools when you keep still. The thymus is largest in childhood and mostly fat by old age.',
+func:'Returns about 3 litres of fluid a day to the blood, absorbs fat from the gut, trains T cells in the thymus and launches responses to infection in the nodes.',
+tx:{n:20,c:'Rare: thymus tissue for infants',t:'Thymus tissue is transplanted into babies born without one, an FDA-approved treatment since 2021. Bone marrow transplants rebuild the whole immune system.'},
+syn:['None','No artificial version. Compression garments and massage help when drainage fails.'],
+sh:['None','Not applicable.'],
+facts:['The swollen glands in your neck during a cold are lymph nodes filling with immune cells as they ramp up a response.','The thymus trains T cells by killing most of them: only a few percent pass its tests and leave.'],
+micro:['node','Lymph node','2 mm to 2 cm',9],gen:'lymph',sysg:1,k:9,col:'#8ef0d0'},
+
+{id:'skeleton',name:'Skeleton',reg:'Throughout',sys:'Skeletal system',st:'vital',live:'No: it holds you up, guards the organs and makes blood. Single bones and joints can be replaced.',size:'206 bones · ≈ 15% of body weight',cells:'≈ 42 billion osteocytes',
+note:'Living tissue, not scaffolding. Bone is constantly dissolved and rebuilt, so your adult skeleton is replaced roughly every 10 years.',
+comp:'Collagen fibres stiffened with calcium phosphate (hydroxyapatite), about 60–70% mineral by weight; dense cortical bone outside, spongy trabecular bone within.',
+chars:'A newborn has about 270 bony parts that fuse to 206. Bone holds 99% of the body’s calcium.',
+func:'Support, movement by levers, protection of brain, heart and lungs, mineral storage and blood cell production in red marrow.',
+tx:{n:2000000,c:'≈ 2 million bone grafts a year',t:'Bone is the second most transplanted tissue after blood, with over 2 million grafts a year worldwide.'},
+syn:['Implant','Metal and ceramic joints replace hips and knees, over a million a year in the US alone; 3D-printed titanium rebuilds jaws and vertebrae.'],
+sh:['Low','Bone banks and synthetic substitutes cover most demand.'],
+facts:['The femur is the longest and strongest bone, about a quarter of your height.','The hyoid in your throat is the only bone not jointed to any other bone.'],
+micro:['osteon','Osteons','≈ 0.2 mm across',7],gen:'skeleton',sysg:1,k:7,col:'#ece8df'},
+
+{id:'muscles',name:'Muscles',reg:'Throughout',sys:'Muscular system',st:'vital',live:'Not without the diaphragm and heart. Single skeletal muscles can be lost and others compensate.',size:'≈ 600 skeletal muscles · 30–40% of body weight',cells:'Fibres up to 30 cm long, with many nuclei',
+note:'The body’s motors. Skeletal muscle turns chemical energy into force by sliding protein filaments past each other, and makes most of your body heat.',
+comp:'Bundles of long multinucleate fibres packed with myofibrils of actin and myosin, wrapped in connective tissue that becomes tendon.',
+chars:'Muscles can only pull, so they work in opposing pairs. Mass falls about 3–8% a decade after 30 unless trained.',
+func:'Movement, posture, breathing, heat, and squeezing blood back to the heart through the veins.',
+tx:{n:50,c:'Rare: hand and arm transplants',t:'Muscle is moved within one body as flaps to rebuild tissue. Hand and arm transplants, which include muscle, number a few hundred since 1998.'},
+syn:['Assist','Myoelectric prosthetic limbs read signals from remaining muscles. Artificial muscles exist in labs, but none is implanted.'],
+sh:['None','Not applicable.'],
+facts:['The diaphragm is the muscle you cannot live without: it contracts about 20,000 times a day.','Shivering is muscle contracting out of step to make heat without movement.'],
+micro:['fibre','Muscle fibres','10–100 µm across',8],gen:'muscles',sysg:1,k:7,col:'#e0525e'},
+
+{id:'skin',name:'Skin',reg:'Throughout',sys:'Integumentary system',st:'vital',live:'Not without most of it: burns over large areas are fatal without grafts.',size:'≈ 1.8 m² · ≈ 4 kg',cells:'Sheds tens of thousands of cells a minute',
+note:'The largest organ. Its outer layer is a wall of dead, flattened cells that is rebuilt from below about every four weeks.',
+comp:'An epidermis of keratinocytes, pigment cells and immune cells over a dermis of collagen, elastin, vessels, nerves, sweat glands and hair follicles, with fat beneath.',
+chars:'About 0.5 mm thick on the eyelids, up to 4 mm on the soles. Each square centimetre holds up to several hundred sweat glands.',
+func:'A barrier against water loss and microbes, temperature control through sweat and blood flow, touch, and vitamin D synthesis.',
+tx:{n:0,c:'Grafts routine · ≈ 50 face transplants',t:'Skin grafts, mostly the patient’s own skin, are routine for burns. About 50 face transplants have been performed since the first, in France in 2005.'},
+syn:['Substitute','Dermal templates, sheets grown from a stamp-sized biopsy and spray-on cells cover burns while the body regrows its own.'],
+sh:['Serious','Donor skin banks run short after mass-casualty burns.'],
+facts:['A lab can grow enough of a patient’s own skin from a postage-stamp-sized sample to cover much of the body, in about three weeks.','Fingerprints form in the womb by about the 17th week and never change, even after the skin heals.'],
+micro:['epi','Epidermis','≈ 0.1 mm thick on most skin',4],gen:'skin',sysg:1,k:0,col:'#e8c3a0'}
+];
+const byId={};D.forEach((o,i)=>byId[o.id]=i);
+const STS={vital:['Vital','#ff5468'],one:['One is enough','#ffc46b'],med:['Live without, with treatment','#b48cff'],without:['Can live without','#68e0ff']};
+const LV={Crucial:'#ff5468',Serious:'#ffc46b',Low:'#9be38a',None:'#9a97aa'};
+
+/* ---------- particle geometry ---------- */
+const TAU=Math.PI*2;
+let seed=7;const R=()=>(seed=seed*16807%2147483647)/2147483647;
+const pal=[],pm={};const ci=h=>pm[h]??(pm[h]=pal.push(h)-1);
+let B,M,T,U,stk,CEN,KD,GI,MODE='body';
+function reset(){B=[];M=[1,0,0,0,1,0,0,0,1];T=[0,0,0];U=1;stk=[];CEN=[0,0,0];KD=0;GI=-1}
+const ap=(m,v)=>[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]];
+const mm=(a,b)=>{const r=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)r.push(a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j]);return r};
+function pushT(x,y,z,s=1,ry=0,rz=0,rx=0){stk.push([M,T,U]);const c=Math.cos,n=Math.sin;
+  const Ry=[c(ry),0,n(ry),0,1,0,-n(ry),0,c(ry)],Rz=[c(rz),-n(rz),0,n(rz),c(rz),0,0,0,1],Rx=[1,0,0,0,c(rx),-n(rx),0,n(rx),c(rx)];
+  const L=mm(Ry,mm(Rz,Rx)).map(v=>v*s),o=ap(M,[x,y,z]);T=[T[0]+o[0],T[1]+o[1],T[2]+o[2]];M=mm(M,L);U*=s}
+function popT(){[M,T,U]=stk.pop()}
+function put(x,y,z,col,o){const p=ap(M,[x,y,z]),f=o.f?ap(M,o.f):null;
+  B.push([p[0]+T[0],p[1]+T[1],p[2]+T[2],ci(col),o.a??.85,o.s??1,o.ph??R(),o.k??KD,f?f[0]:0,f?f[1]:0,f?f[2]:0,CEN[0],CEN[1],CEN[2],U,GI])}
+function ell(n,cx,cy,cz,rx,ry,rz,col,o={}){n=n|0;for(let i=0,tr=0;i<n&&tr<n*30+30;tr++){
+  const u=2*R()-1,q=Math.sqrt(1-u*u);let t=TAU*R();if(o.band)t=Math.round(t/TAU*o.band)/o.band*TAU+(R()-.5)*.05;
+  let x=q*Math.cos(t),y=u,z=q*Math.sin(t);if(o.cut&&!o.cut(x,y,z))continue;
+  let f=o.fill?Math.cbrt(R()):o.th?1-o.th*R():1;if(o.wr)f*=1+o.wr*Math.sin(x*o.wf+y*3)*Math.sin(y*o.wf*.8+z*o.wf*.7);
+  if(o.map)[x,y,z]=o.map(x,y,z);put(cx+x*rx*f,cy+y*ry*f,cz+z*rz*f,col,o);i++}}
+function cr(P,t){const n=P.length-1,f=Math.min(Math.max(t,0),.9999)*n,i=Math.floor(f),u=f-i,a=P[Math.max(i-1,0)],b=P[i],c=P[i+1],d=P[Math.min(i+2,n)],r=[];
+  for(let k=0;k<3;k++)r.push(.5*(2*b[k]+(-a[k]+c[k])*u+(2*a[k]-5*b[k]+4*c[k]-d[k])*u*u+(-a[k]+3*b[k]-3*c[k]+d[k])*u*u*u));return r}
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function tube(n,P,r,col,o={}){n=n|0;const rf=typeof r=='function'?r:()=>r;
+  for(let i=0;i<n;i++){const t=R(),c=cr(P,t),g=nrm(sub(cr(P,Math.min(1,t+.004)),cr(P,Math.max(0,t-.004))));
+    const a=Math.abs(g[1])<.9?[0,1,0]:[1,0,0],N=nrm(crs(g,a)),Bn=crs(g,N);let th=TAU*R();if(o.band)th=Math.round(th/TAU*o.band)/o.band*TAU+(R()-.5)*.06;
+    const rr=rf(t)*(o.fill?Math.sqrt(R()):1),cs=Math.cos(th)*rr,sn=Math.sin(th)*rr,q=Object.assign({},o);
+    if(o.flow)q.f=[g[0]*o.flow,g[1]*o.flow,g[2]*o.flow];if(o.pt!=null)q.ph=(o.p0||0)+t*o.pt;
+    put(c[0]+N[0]*cs+Bn[0]*sn,c[1]+N[1]*cs+Bn[1]*sn,c[2]+N[2]*cs+Bn[2]*sn,col,q)}}
+function tree(n,p,d,len,dep,col,o={}){const S=[],spr=o.spr??1.1,dec=o.dec??.72,kids=o.kids??2,bi=o.bias||[0,0,0];let mx=0;
+  (function br(p,d,l,k,dist){const q=[p[0]+d[0]*l,p[1]+d[1]*l,p[2]+d[2]*l];S.push([p,q,l,dist,k]);mx=Math.max(mx,dist+l);
+    if(k>0)for(let j=0;j<kids;j++)br(q,nrm([d[0]+(R()-.5)*spr+bi[0],d[1]+(R()-.5)*spr+bi[1],d[2]+(R()-.5)*spr*(o.flat?.2:1)+bi[2]]),l*dec,k-1,dist+l)})(p,nrm(d),len,dep,0);
+  const tot=S.reduce((s,x)=>s+x[2],0),r0=o.r??.012;
+  for(const [a,b,l,dist,k] of S){const m=Math.round(n*l/tot),g=nrm(sub(b,a));
+    for(let i=0;i<m;i++){const u=R(),rr=r0*(k+1)/(dep+1),q=Object.assign({},o);q.ph=(dist+u*l)/mx*(o.pt??1)+(o.p0||0);if(o.flow)q.f=[g[0]*o.flow,g[1]*o.flow,g[2]*o.flow];
+      put(a[0]+(b[0]-a[0])*u+(R()-.5)*rr,a[1]+(b[1]-a[1])*u+(R()-.5)*rr,a[2]+(b[2]-a[2])*u+(R()-.5)*rr,col,q)}}}
+function box(n,x0,x1,y0,y1,z0,z1,col,o={}){n=n|0;const dx=x1-x0,dy=y1-y0,dz=z1-z0,F=[dy*dz,dy*dz,dx*dz,dx*dz,dx*dy,dx*dy],tot=F.reduce((a,b)=>a+b);
+  for(let i=0,tr=0;i<n&&tr<n*20+20;tr++){let r=R()*tot,f=0;while(f<5&&r>F[f]){r-=F[f];f++}
+    let x=x0+R()*dx,y=y0+R()*dy,z=z0+R()*dz;if(f==0)x=x0;else if(f==1)x=x1;else if(f==2)y=y0;else if(f==3)y=y1;else if(f==4)z=z0;else z=z1;
+    if(o.str&&((x-x0)*o.str%1)>.55)continue;put(x,y,z,col,o);i++}}
+function rbc(n,x,y,z,r,ax,ay,col,o={}){pushT(x,y,z,r,ay,0,ax);for(let i=0;i<(n|0);i++){const p=Math.sqrt(R()),t=TAU*R(),h=.5*Math.sqrt(Math.max(0,1-p*p))*(.207+2.003*p*p-1.123*p**4)*(R()<.5?1:-1);put(p*Math.cos(t),h,p*Math.sin(t),col,o)}popT()}
+const circ=(cx,cy,cz,r,pl)=>{const P=[];for(let i=0;i<=24;i++){const a=i/24*TAU,c=Math.cos(a)*r,s=Math.sin(a)*r;P.push(pl=='xy'?[cx+c,cy+s,cz]:pl=='yz'?[cx,cy+c,cz+s]:[cx+c,cy,cz+s])}return P};
+
+/* the body outline, in body units: feet at -1.7, crown at +1.7 */
+const TW=[[1.1,.12,.1],[1.0,.36,.14],[.75,.31,.16],[.45,.27,.15],[.1,.24,.14],[-.15,.28,.16],[-.4,.3,.17]];
+function tw(y){for(let i=0;i<TW.length-1;i++){const a=TW[i],b=TW[i+1];if(y<=a[0]&&y>=b[0]){const u=(a[0]-y)/(a[0]-b[0]);return[a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]}}return[.3,.17]}
+function shell(n,col,o={}){
+  ell(n*.11,0,1.45,.01,.155,.2,.175,col,o);tube(n*.03,[[0,1.08,0],[0,1.28,0]],.07,col,o);
+  const nt=n*.36|0;for(let i=0;i<nt;i++){const y=-.38+R()*1.48,[w,d]=tw(y);let th=TAU*R();if(o.band)th=Math.round(th/TAU*o.band)/o.band*TAU+(R()-.5)*.05;put(w*Math.cos(th),y,d*Math.sin(th),col,o)}
+  for(const s of[-1,1]){tube(n*.1,[[s*.33,.99,0],[s*.43,.7,0],[s*.48,.42,0],[s*.51,.15,.03],[s*.54,-.1,.05]],t=>.062-.028*t,col,o);ell(n*.016,s*.56,-.2,.05,.045,.085,.025,col,o);
+    tube(n*.13,[[s*.13,-.3,0],[s*.15,-.65,0],[s*.155,-.95,.01],[s*.15,-1.25,-.01],[s*.15,-1.58,-.02]],t=>.115-.065*t,col,o);ell(n*.012,s*.155,-1.66,.07,.05,.03,.11,col,o)}}
+
+/* ---------- organs, each in its own unit space ---------- */
+const GEN={
+brain(n){for(const s of[-1,1])ell(n*.36,s*.43,.08,0,.42,.55,.82,'#f2b0c4',{wr:.08,wf:11});
+  ell(n*.12,0,-.42,-.55,.48,.22,.3,'#e8c49a',{wr:.06,wf:24});tube(n*.05,[[0,-.2,-.1],[0,-.55,-.2],[0,-.95,-.25]],.11,'#d79bb0');
+  ell(n*.08,0,.05,0,.55,.35,.55,'#b48cff',{fill:1,a:.5})},
+heart(n){pushT(0,-.12,0,1,0,-.42);ell(n*.42,0,0,0,.5,.72,.48,'#ff3b4e',{wr:.02,wf:6});popT();
+  ell(n*.1,-.38,.36,.05,.3,.28,.28,'#ff6b6b');ell(n*.08,.28,.42,-.15,.26,.22,.24,'#ff5a5a');
+  tube(n*.13,[[.02,.3,0],[0,.75,0],[.15,.95,-.05],[.38,.82,-.15],[.42,.5,-.25],[.4,0,-.35]],.12,'#ff4a5a',{flow:.15,k:4});
+  tube(n*.08,[[-.1,.3,.2],[-.12,.7,.15],[.05,.85,.05]],.1,'#7a9bff',{flow:.15,k:4});
+  tube(n*.07,[[-.5,1.0,0],[-.48,.4,0]],.1,'#6a8cff',{flow:.15,k:4});
+  tree(n*.08,[0,.25,.42],[.3,-1,.25],.27,4,'#ffd0d0',{spr:1,dec:.75,flat:1,r:.02})},
+lungs(n){for(const s of[-1,1]){ell(n*.32,s*.48,-.05,0,.36,.8,.42,'#ff9fb0',{fill:1,a:.55,cut:(x,y)=>!(s>0&&x<-.3&&y<0&&y>-.75),map:(x,y,z)=>[x*(.55+.45*(1-y)/2),y,z]});
+    tree(n*.14,[0,.55,0],[s*.7,-.7,0],.27,6,'#ffd2da',{spr:1.1,dec:.78,bias:[s*.15,-.1,0],r:.03})}
+  tube(n*.06,[[0,1.15,0],[0,.55,0]],.08,'#ffe0e6',{band:10})},
+liver(n){ell(n*.74,0,0,0,1,.5,.5,'#e06a4f',{map:(x,y,z)=>[x,y*(.75-.35*x)+.1*x,z*(.8-.2*x)],wr:.015,wf:5});
+  tree(n*.1,[-.1,-.35,.1],[-.2,.6,0],.28,5,'#9bb0ff',{spr:1.2,dec:.75,a:.7,k:4,flow:.05});tree(n*.05,[-.05,-.4,.12],[.3,.5,0],.22,4,'#7bd389',{spr:1.2,a:.7});
+  if(MODE!='body')ell(n*.06,-.15,-.45,.3,.12,.18,.12,'#7bd389')},
+gall(n){ell(n*.15,0,-.8,0,.42,.25,.42,'#7bd389');tube(n*.65,[[0,-.85,0],[0,-.3,0],[.05,.25,0],[.15,.6,0]],t=>.08+.34*Math.sqrt(Math.max(0,1-t)),'#7bd389');
+  tube(n*.12,[[.15,.6,0],[.3,.85,0],[.1,1.05,0],[-.2,1.1,0]],.05,'#b8f08a',{flow:.06,k:4})},
+stomach(n){const S=[[-.05,1.0,0],[0,.7,0],[.15,.35,0],[.12,-.05,0],[-.08,-.38,0],[-.4,-.5,0],[-.72,-.35,0],[-.85,-.1,0]];
+  tube(n*.82,S,t=>.08+.36*Math.pow(Math.sin(Math.PI*Math.min(1,Math.max(0,(t-.08)/.92))),.7)*(1-.5*t),'#f08a6c',{band:22,pt:1});ell(n*.12,.3,.55,0,.25,.22,.25,'#f08a6c')},
+spleen(n){ell(n*.9,0,0,0,.35,.75,.32,'#a35bd6',{map:(x,y,z)=>[x-.35*y*y+.1,y,z],wr:.02,wf:6})},
+pancreas(n){const P=[[-.85,-.25,0],[-.6,-.05,.05],[-.2,.05,0],[.3,.12,-.05],[.85,.3,-.1]];
+  tube(n*.62,P,t=>(.26-.17*t)*(.8+.35*R()),'#f2c67a',{fill:1,a:.7});tube(n*.07,P,.02,'#fff0c0',{flow:-.08,k:4});
+  for(let k=0;k<26;k++){const c=cr(P,R());ell(n*.005,c[0]+(R()-.5)*.2,c[1]+(R()-.5)*.15,c[2]+(R()-.5)*.15,.035,.035,.035,'#fff2b0',{fill:1,k:9,s:1.3})}
+  if(MODE!='body')tube(n*.12,[[-.6,.45,0],[-1.0,.2,0],[-1.05,-.35,0],[-.75,-.6,0],[-.35,-.55,0]],.13,'#f4a989',{a:.45})},
+kidneys(n){for(const s of[-1,1]){ell(n*.34,s*.5,0,0,.27,.5,.2,'#d0506a',{map:(x,y,z)=>[x+s*.45*Math.exp(-y*y/.08)*Math.max(0,-s*x),y,z],wr:.02,wf:7});
+    tube(n*.06,[[s*.36,0,0],[s*.25,-.3,.05],[s*.22,-.8,.05],[s*.18,-1.1,0]],.035,'#f2d36b',{flow:.1,k:4});
+    tube(n*.025,[[s*.36,.08,0],[s*.06,.12,-.05]],.04,'#ff4a5a',{flow:-.1,k:4});
+    if(MODE!='body')ell(n*.03,s*.45,.58,0,.18,.12,.1,'#f5b041')}
+  if(MODE!='body'){tube(n*.04,[[.06,.9,-.12],[.06,-1,-.12]],.07,'#ff4a5a',{flow:-.12,k:4,a:.6});tube(n*.04,[[-.08,-1,-.12],[-.08,.9,-.12]],.08,'#6a8cff',{flow:.12,k:4,a:.6})}},
+adrenals(n){for(const s of[-1,1]){ell(n*.3,s*.45,.62,0,.3,.22,.12,'#f5b041',{map:(x,y,z)=>[x*(1.15-.4*(y+1)),y,z]});ell(n*.1,s*.45,.6,0,.18,.12,.07,'#ff8a3d',{fill:1});
+    if(MODE!='body')ell(n*.09,s*.5,-.15,0,.27,.5,.2,'#d0506a',{a:.22})}},
+smallint(n){const P=[];for(let i=0;i<140;i++){const t=i/139;P.push([.72*Math.sin(TAU*7*t)*(.75+.25*Math.sin(TAU*2.3*t)),.8-1.6*t+.1*Math.sin(TAU*11*t),.35*Math.cos(TAU*7*t)])}
+  tube(n*.95,P,.075,'#f4a989',{pt:1})},
+colon(n){const C=[[-.68,-.62,.05],[-.74,-.2,0],[-.72,.45,0],[-.58,.68,.05],[-.2,.5,.15],[.2,.48,.15],[.6,.72,.05],[.74,.4,0],[.73,-.3,0],[.55,-.68,.05],[.2,-.55,.1],[.02,-.72,0],[0,-1.0,-.05]];
+  tube(n*.86,C,t=>(.16-.06*t)*(1+.22*Math.abs(Math.sin(t*70))),'#d9876b',{pt:1});ell(n*.06,-.68,-.68,.05,.18,.15,.18,'#d9876b');
+  tube(n*.03,[[-.62,-.8,.05],[-.55,-.98,.1],[-.42,-1.05,.12]],.035,'#f0a37a')},
+appendix(n){if(MODE=='body'){tube(n,[[0,.4,0],[-.1,0,.1],[0,-.6,.2],[.3,-.9,.1]],.12,'#f0a37a');return}
+  ell(n*.3,0,.45,0,.5,.42,.48,'#d9876b',{a:.45});tube(n*.1,[[1,.6,0],[.45,.45,0]],.15,'#f4a989',{a:.45});tube(n*.12,[[0,.75,0],[0,1.25,0]],.42,'#d9876b',{a:.35});
+  const P=[[-.1,.05,.1],[-.15,-.35,.2],[-.05,-.75,.25],[.2,-.95,.2],[.4,-.85,.15]];tube(n*.3,P,.1,'#f0a37a');tube(n*.12,P,.075,'#8ef0d0',{fill:1,k:9})},
+thyroid(n){for(const s of[-1,1]){ell(n*.32,s*.38,0,.1,.22,.55,.18,'#e57a9a',{wr:.03,wf:9});if(MODE!='body')for(const y of[-.3,.3])ell(n*.012,s*.38,y,-.12,.06,.06,.05,'#ffd07a',{fill:1})}
+  tube(n*.08,[[-.25,-.2,.22],[0,-.25,.28],[.25,-.2,.22]],.1,'#e57a9a');
+  if(MODE!='body'){const m=n*.16|0;for(let i=0;i<m;i++){const y=Math.round((-1.1+2.2*R())*6)/6+(R()-.5)*.03,th=TAU*R();put(.2*Math.cos(th),y,-.12+.2*Math.sin(th),'#9a97aa',{a:.35})}}},
+bladder(n){ell(n*.72,0,0,0,.6,.5,.55,'#f2d36b',{map:(x,y,z)=>[x,y<0?y*(1+.3*(1-Math.abs(x))):y*.85,z],wr:.02,wf:7});
+  for(const s of[-1,1])tube(n*.07,[[s*.9,1.2,-.2],[s*.6,.6,-.2],[s*.35,.2,-.25]],.04,'#ffe08a',{flow:.1,k:4});tube(n*.07,[[0,-.5,0],[0,-1.05,0]],.05,'#ffe08a',{flow:.1,k:4})},
+repro(n){tube(n*.4,[[0,-.85,0],[0,-.45,0],[0,0,0],[0,.35,0]],t=>.12+.3*Math.sqrt(t),'#ff8fc8');ell(n*.08,0,.35,0,.42,.2,.32,'#ff8fc8');
+  for(const s of[-1,1]){tube(n*.1,[[s*.35,.3,0],[s*.7,.45,0],[s*.95,.3,0],[s*1.02,0,0],[s*.9,-.1,0]],.04,'#ff9ad5');tree(n*.03,[s*.9,-.1,0],[-s*.2,-1,0],.12,3,'#ffb8e0',{spr:1.6});
+    ell(n*.08,s*.72,-.12,0,.17,.1,.1,'#ffc0e8',{fill:1});for(let k=0;k<4;k++)ell(n*.006,s*(.66+R()*.12),-.12+(R()-.5)*.1,(R()-.5)*.1,.03,.03,.03,'#ffffff',{k:9})}},
+eyes(n){if(MODE=='body'){for(const s of[-1,1]){ell(n*.3,s*.065,0,0,.028,.028,.028,'#d8e4f0',{a:.6});ell(n*.2,s*.065,0,.024,.012,.012,.006,'#68e0ff',{fill:1})}return}
+  ell(n*.34,0,0,0,.85,.85,.85,'#d8e4f0',{a:.35});ell(n*.08,0,0,.62,.42,.42,.28,'#bfefff',{a:.5,cut:(x,y,z)=>z>0});
+  const m=n*.2|0;for(let i=0;i<m;i++){const rr=.2+.22*Math.sqrt(R()),th=TAU*R();put(rr*Math.cos(th),rr*Math.sin(th),.72-.05*rr,Math.floor(th*5)%2?'#68e0ff':'#3aa0ff',{})}
+  ell(n*.06,0,0,.5,.32,.32,.15,'#ffffff',{a:.4,fill:1});ell(n*.14,0,0,0,.8,.8,.8,'#ff7a6b',{cut:(x,y,z)=>z<-.1,a:.5});
+  tube(n*.06,[[.1,0,-.8],[.25,0,-1.3]],.13,'#ffd77a');tree(n*.05,[.1,0,-.78],[0,1,.3],.4,4,'#ff4a5a',{spr:1.2,r:.02})},
+ears(n){if(MODE=='body'){for(const s of[-1,1])ell(n*.5,s*.17,0,0,.015,.045,.03,'#ffd27a',{});return}
+  const P=[];for(let i=0;i<=80;i++){const t=i/80,a=t*2.75*TAU,r=.5*(1-t*.75);P.push([.35+r*Math.cos(a),-.3+r*Math.sin(a)*.95,t*.5])}
+  tube(n*.4,P,t=>.13*(1-t*.6),'#ffd27a',{pt:1});
+  tube(n*.07,circ(-.45,.45,0,.32,'xy'),.05,'#68e0ff');tube(n*.07,circ(-.6,.35,0,.3,'yz'),.05,'#68e0ff');tube(n*.07,circ(-.4,.2,0,.3,'xz'),.05,'#68e0ff');
+  ell(n*.07,-.2,0,0,.25,.2,.2,'#9be3ff',{a:.6});
+  ell(n*.03,-.65,.12,.1,.09,.06,.05,'#ece8df',{fill:1});ell(n*.025,-.78,.05,.08,.07,.05,.05,'#ece8df',{fill:1});ell(n*.02,-.52,.02,.05,.06,.04,.04,'#ece8df',{fill:1});
+  const m=n*.08|0;for(let i=0;i<m;i++){const r=.35*Math.sqrt(R()),a=TAU*R();put(-1.0+R()*.02,.1+r*Math.cos(a),.05+r*Math.sin(a),'#e8c3a0',{a:.6})}},
+all(n){organsIn(n)}};
+
+/* whole-body systems, drawn in body units */
+const SYS={
+skeleton(n){const c='#ece8df';ell(n*.08,0,1.47,0,.13,.165,.15,c);tube(n*.02,[[-.09,1.33,.06],[0,1.27,.12],[.09,1.33,.06]],.02,c);
+  for(let v=0;v<24;v++)ell(n*.004,0,1.25-v*.062,-.1+.02*Math.sin(v/24*TAU),.025,.018,.025,c,{fill:1});
+  for(let k=0;k<12;k++){const y=.98-k*.052,rx=.17+.06*Math.sin((k+2)/14*Math.PI),gap=k<7?.35:.35+(k-6)*.3,m=n*.018|0;
+    for(let i=0;i<m;i++){const th=gap/2+R()*(TAU-gap);put(rx*Math.sin(th),y-.06*(1+Math.cos(th))/2,.12*Math.cos(th)-.01,c,{})}}
+  tube(n*.01,[[0,.97,.13],[0,.65,.12]],.012,c);ell(n*.05,0,-.22,-.01,.23,.1,.12,c,{cut:(x,y)=>y>-.5});
+  for(const s of[-1,1]){tube(n*.008,[[s*.03,1.03,.09],[s*.33,1.03,0]],.012,c);ell(n*.02,s*.15,-.13,-.02,.09,.08,.05,c);
+    tube(n*.02,[[s*.34,.97,0],[s*.46,.47,0]],.018,c);tube(n*.012,[[s*.46,.45,0],[s*.51,0,.06]],.012,c);tube(n*.012,[[s*.48,.45,-.01],[s*.55,0,.03]],.012,c);
+    tree(n*.014,[s*.54,-.03,.05],[s*.15,-1,0],.06,2,c,{spr:.6,kids:3,r:.01});
+    tube(n*.03,[[s*.13,-.28,0],[s*.15,-.95,.01]],.025,c);ell(n*.004,s*.15,-.97,.05,.025,.025,.012,c);
+    tube(n*.02,[[s*.15,-1.0,.01],[s*.15,-1.58,0]],.02,c);tube(n*.01,[[s*.18,-1.0,-.01],[s*.18,-1.56,-.01]],.01,c);
+    tree(n*.012,[s*.15,-1.63,0],[0,-.3,1],.08,2,c,{spr:.5,kids:3,r:.01})}},
+muscles(n){shell(n*.92,'#e0525e',{band:30,a:.6})},
+skin(n){shell(n*.7,'#e8c3a0',{a:.55});pushT(0,0,0,1.012);shell(n*.3,'#f2a58a',{a:.25});popT()},
+blood(n){const A='#ff3b4e',V='#5b8cff',arts=[[[.05,.72,.05],[.03,.9,0],[-.03,.9,-.05],[-.02,.7,-.08],[0,.3,-.08],[0,-.15,-.06]]];
+  for(const s of[-1,1]){arts.push([[0,-.15,-.06],[s*.1,-.3,0],[s*.14,-.65,.02],[s*.15,-1.0,0],[s*.15,-1.55,0]]);arts.push([[s*.02,.9,0],[s*.05,1.15,.02],[s*.07,1.4,0]]);arts.push([[s*.03,.92,-.02],[s*.3,.98,0],[s*.44,.62,0],[s*.5,.15,.03],[s*.54,-.12,.05]])}
+  CEN=[.05,.7,.04];ell(n*.06,.05,.7,.04,.06,.07,.06,A,{k:1,fill:1});CEN=[0,0,0];
+  for(const P of arts){tube(n*.06,P,.012,A,{flow:.06,k:4});tube(n*.05,P.map(p=>[p[0]+(p[0]>=0?.022:-.022),p[1],p[2]-.02]).reverse(),.012,V,{flow:.06,k:4})}
+  for(const e of[[0,1.45,0,[0,1,0]],[-.54,-.12,.05,[0,-1,0]],[.54,-.12,.05,[0,-1,0]],[-.15,-1.55,0,[0,-1,.3]],[.15,-1.55,0,[0,-1,.3]],[0,.3,0,[1,0,.3]],[0,.1,0,[-1,0,.3]]])
+    tree(n*.035,[e[0],e[1],e[2]],e[3],.08,4,A,{spr:1.4,flow:.04,k:4,r:.006})},
+nerves(n){const Y='#ffd77a';ell(n*.16,0,1.5,0,.13,.1,.13,'#f2b0c4',{wr:.06,wf:11,k:3,ph:0});
+  tube(n*.08,[[0,1.32,-.08],[0,.9,-.1],[0,.4,-.11],[0,-.1,-.1]],.016,Y,{pt:.5,k:3});
+  for(let v=0;v<14;v++){const y=1.2-v*.09;for(const s of[-1,1])tree(n*.012,[0,y,-.1],[s,-.3,.4],.09,2,Y,{spr:.8,p0:.1+v*.03,pt:.2,k:3,r:.005})}
+  for(const s of[-1,1]){tube(n*.06,[[0,1.0,-.08],[s*.33,.98,0],[s*.45,.62,.01],[s*.5,.15,.04],[s*.54,-.12,.06]],.006,Y,{pt:.6,p0:.25,k:3});
+    tree(n*.03,[s*.54,-.12,.06],[0,-1,0],.07,3,Y,{spr:1.2,p0:.85,pt:.2,k:3,r:.004});
+    tube(n*.08,[[0,-.1,-.1],[s*.12,-.3,-.03],[s*.15,-.8,-.02],[s*.15,-1.3,0],[s*.15,-1.58,0]],.008,Y,{pt:.7,p0:.3,k:3});
+    tree(n*.03,[s*.15,-1.58,0],[0,-.5,1],.07,3,Y,{spr:1.2,p0:1,pt:.2,k:3,r:.004})}},
+lymph(n){const L='#8ef0d0',N='#d6fff2';for(const s of[-1,1])ell(n*.04,s*.03,.9,.09,.03,.06,.025,'#b8f5e0',{fill:1});
+  for(const [x,y,z,r] of[[0,1.15,0,.06],[-.27,.85,0,.05],[.27,.85,0,.05],[0,.12,.02,.09],[-.15,-.33,.06,.05],[.15,-.33,.06,.05],[0,.55,0,.05]])
+    for(let j=0;j<6;j++)ell(n*.012,x+(R()-.5)*r*2,y+(R()-.5)*r*2,z+(R()-.5)*r,.012,.016,.012,N,{fill:1,k:9});
+  tube(n*.06,[[0,.05,-.08],[0,.5,-.09],[-.05,1.0,-.03]],.008,L,{flow:.05,k:4});
+  for(const s of[-1,1]){tube(n*.06,[[s*.54,-.12,.07],[s*.5,.15,.05],[s*.45,.62,.03],[s*.3,.9,.02],[s*.05,1.0,0]],.007,L,{flow:.05,k:4});
+    tube(n*.07,[[s*.15,-1.58,.03],[s*.15,-1.0,.03],[s*.15,-.65,.04],[s*.13,-.3,.05],[0,.05,-.05]],.007,L,{flow:.05,k:4});ell(n*.02,s*.06,1.3,.08,.015,.02,.012,N,{fill:1,k:9})}
+  ell(n*.06,.22,.42,-.05,.035,.07,.03,'#a35bd6')}};
+
+function organsIn(n){const L=D.filter(o=>o.at&&o.gen!='all'),tw=L.reduce((s,o)=>s+(o.w||1),0);
+  for(const o of L){GI=byId[o.id];KD=o.k;pushT(o.at[0],o.at[1],o.at[2],o.at[3]);CEN=T.slice();GEN[o.gen](n*(o.w||1)/tw);popT()}CEN=[0,0,0]}
+
+/* ---------- microscopic working units ---------- */
+const MIC={
+cell(n){ell(n*.36,0,0,0,1,.85,.9,'#c9b8ff',{a:.45});ell(n*.18,0,0,0,.35,.33,.35,'#ffc46b',{fill:1});ell(n*.03,.08,.05,0,.1,.1,.1,'#fff2c0',{fill:1});
+  ell(n*.12,0,0,0,.55,.5,.55,'#7fd6ff',{wr:.18,wf:14,a:.5});
+  for(let k=0;k<14;k++){const a=TAU*R(),b=R()*2-1,r=.62+R()*.18,c=[r*Math.cos(a)*Math.sqrt(1-b*b),r*b*.85,r*Math.sin(a)*Math.sqrt(1-b*b)],d=nrm([R()-.5,R()-.5,R()-.5]);
+    tube(n*.012,[[c[0]-d[0]*.1,c[1]-d[1]*.1,c[2]-d[2]*.1],[c[0]+d[0]*.1,c[1]+d[1]*.1,c[2]+d[2]*.1]],.05,'#ff7a6b',{band:6})}
+  for(let k=0;k<4;k++)tube(n*.015,circ(-.5,.35-k*.06,0,.18-k*.02,'xz').slice(4,14),.012,'#f2c67a',{})},
+neuron(n){ell(n*.12,-.45,.05,0,.17,.15,.15,'#ffd77a',{fill:1,ph:.3});ell(n*.03,-.45,.05,.02,.06,.06,.06,'#ffffff',{fill:1});
+  for(let k=0;k<6;k++){const a=Math.PI*.35+k/5*Math.PI*1.3;tree(n*.07,[-.45,.05,0],[Math.cos(a),Math.sin(a),(R()-.5)*.6],.26,4,'#f2b0c4',{spr:1.3,dec:.75,pt:.3,r:.02})}
+  const AX=[[-.3,0,0],[.2,-.06,0],[.7,.06,0],[1.1,0,0]];tube(n*.12,AX,.03,'#ffd77a',{pt:.6,p0:.3});
+  for(let m=0;m<6;m++){const a=.08+m*.15;tube(n*.035,[cr(AX,a),cr(AX,a+.11)],.075,'#ece8df',{a:.45,pt:.1,p0:.3+a*.6})}
+  tree(n*.06,[1.1,0,0],[1,0,0],.18,3,'#ffd77a',{spr:1.4,p0:.9,pt:.2,r:.02})},
+axon(n){for(const [y,z,sc,a] of[[0,0,1,1],[.45,-.35,.6,.5],[-.42,-.3,.7,.55]]){pushT(0,y,z,sc);const P=[[-1.3,0,0],[1.3,0,0]];
+    tube(n*.12*sc,P,.05,'#ffd77a',{pt:1,a});for(let m=0;m<5;m++){const x0=-1.25+m*.52;tube(n*.07*sc,[[x0,0,0],[x0+.44,0,0]],.2,'#ece8df',{a:.45*a,band:14,pt:.1,p0:(x0+1.3)/2.6})}
+    ell(n*.01*sc,-.8,.22,0,.12,.04,.06,'#b48cff',{fill:1});popT()}},
+retina(n){for(let i=0;i<9;i++)for(let j=0;j<4;j++){const x=-1+i*.25+(j%2)*.12,z=-.4+j*.27;
+    if((i+j)%3){tube(n*.008,[[x,-.9,z],[x,.75,z]],.035,'#7fd6ff',{a:.7});for(let d=0;d<10;d++)tube(n*.0012,circ(x,.15+d*.06,z,.035,'xz'),.004,'#bfefff',{})}
+    else tube(n*.014,[[x,-.9,z],[x,.3,z]],t=>.07*(1-.7*t),['#ff6b6b','#7be08a','#6a8cff'][(i+j)%3===0?(i%3):0],{})}
+  for(let k=0;k<n*.12;k++)put(-1.1+2.3*R(),-1.05+R()*.1,-.5+R(),'#b48cff',{a:.5})},
+hair(n){for(let c=0;c<5;c++){const x=-1+c*.5;ell(n*.05,x,-.5,0,.14,.3,.14,'#f2c67a',{fill:1,a:.6});
+    for(let r=0;r<3;r++)for(let s=0;s<8;s++){const sx=x-.12+s*.034,sz=-.06+r*.06,h=.12+r*.16+s*.01;tube(n*.0035,[[sx,-.2,sz],[sx,-.2+h,sz]],.006,'#ffe9a8',{ph:s/8})}}
+  for(let k=0;k<n*.08;k++)put(-1.3+2.6*R(),.55+R()*.06,-.3+.6*R(),'#b48cff',{a:.35})},
+follicle(n){for(let k=0;k<8;k++){const r=.22+R()*.18,c=[(R()-.5)*1.6,(R()-.5)*1.4,(R()-.5)*.6];
+    ell(n*.07,c[0],c[1],c[2],r,r,r,'#e57a9a',{th:.12});ell(n*.03,c[0],c[1],c[2],r*.82,r*.82,r*.82,'#ffd6a0',{fill:1,a:.35})}
+  for(let k=0;k<4;k++)tree(n*.02,[(R()-.5)*1.6,-1,0],[0,1,0],.4,4,'#ff4a5a',{spr:1.4,r:.01})},
+node(n){ell(n*.3,0,0,0,1,.68,.55,'#8ef0d0',{a:.35,map:(x,y,z)=>[x,y+(x>0.6?-.0:0),z]});
+  for(let k=0;k<9;k++){const a=k/9*TAU,c=[.78*Math.cos(a),.48*Math.sin(a),(R()-.5)*.3];ell(n*.045,c[0],c[1],c[2],.16,.16,.16,'#d6fff2',{fill:1,k:9})}
+  for(let k=0;k<4;k++){const a=Math.PI*.3+k*.35;tube(n*.025,[[1.5*Math.cos(a),1.1*Math.sin(a),0],[.95*Math.cos(a),.62*Math.sin(a),0]],.025,'#8ef0d0',{flow:.2,k:4})}
+  tube(n*.04,[[-.95,0,0],[-1.6,-.15,0]],.04,'#8ef0d0',{flow:.2,k:4});tree(n*.06,[-.9,0,0],[1,0,0],.3,4,'#8ef0d0',{spr:1.3,a:.5,r:.02})},
+cardio(n){box(n*.26,-1,-.04,-.25,.25,-.25,.25,'#ff3b4e',{str:9});box(n*.24,.04,1,-.18,.32,-.22,.22,'#ff3b4e',{str:9});
+  pushT(-.1,.25,0,1,0,.6);box(n*.14,0,.7,-.15,.15,-.18,.18,'#ff3b4e',{str:9});popT();
+  for(let k=0;k<n*.06;k++)put(0,-.22+.5*R(),-.24+.48*R(),'#ffd0d0',{a:1});
+  ell(n*.03,-.55,0,0,.12,.06,.06,'#b48cff',{fill:1});ell(n*.03,.5,.05,0,.12,.06,.06,'#b48cff',{fill:1})},
+alveoli(n){tube(n*.1,[[-1.1,.9,0],[-.5,.4,0],[0,.1,0]],.12,'#ffd2da');
+  for(let k=0;k<16;k++){const a=TAU*R(),b=R()*2-1,r=.25+R()*.45,c=[.25+r*Math.cos(a)*Math.sqrt(1-b*b),-.15+r*b*.9,r*Math.sin(a)*Math.sqrt(1-b*b)],s=.2+R()*.07;
+    ell(n*.035,c[0],c[1],c[2],s,s,s,'#ff9fb0',{a:.55});ell(n*.018,c[0],c[1],c[2],s*1.05,s*1.05,s*1.05,'#ff3b4e',{band:6,a:.7})}},
+lobule(n){const hv=[];for(let k=0;k<6;k++){const a=k/6*TAU+Math.PI/6;hv.push([Math.cos(a),Math.sin(a)])}
+  for(let k=0;k<6;k++){const a=hv[k],b=hv[(k+1)%6],m=n*.03|0;for(let i=0;i<m;i++){const u=R();put(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,(R()-.5)*.5,'#a0503d',{a:.5})}
+    tube(n*.012,[[a[0]+.05,a[1],-.3],[a[0]+.05,a[1],.3]],.035,'#ff4a5a');tube(n*.015,[[a[0]-.05,a[1]+.03,-.3],[a[0]-.05,a[1]+.03,.3]],.05,'#6a8cff');tube(n*.008,[[a[0],a[1]-.06,-.3],[a[0],a[1]-.06,.3]],.025,'#7bd389')}
+  tube(n*.07,[[0,0,-.35],[0,0,.35]],.12,'#6a8cff');
+  for(let s=0;s<30;s++){const a=s/30*TAU,m=n*.011|0;for(let i=0;i<m;i++){const u=.15+R()*.7;put(u*Math.cos(a)+.03*Math.sin(u*20+s),u*Math.sin(a)+.03*Math.cos(u*17+s),(R()-.5)*.45,'#e06a4f',{a:.8})}}
+  const m=n*.2|0;for(let i=0;i<m;i++){const a=TAU*R(),u=.2+R()*.75;put(u*Math.cos(a),u*Math.sin(a),(R()-.5)*.4,'#ff9a8a',{k:4,f:[-Math.cos(a)*.25,-Math.sin(a)*.25,0],a:.8})}},
+nephron(n){const G=[];for(let i=0;i<40;i++){const a=i*2.4,b=i*1.7;G.push([-.6+.17*Math.cos(a)*Math.sin(b),.6+.17*Math.sin(a)*Math.sin(b),.17*Math.cos(b)])}
+  tube(n*.12,G,.025,'#ff4a5a',{});ell(n*.1,-.6,.6,0,.3,.3,.3,'#d0506a',{a:.45,cut:x=>x<.6});
+  const P=[[-.35,.62,0],[-.2,.8,.1],[0,.62,-.1],[-.15,.45,.1],[.05,.35,0],[.1,-.2,0],[.12,-.9,0],[.22,-.97,0],[.3,-.9,0],[.32,-.2,0],[.34,.4,0],[.5,.55,.1],[.4,.72,-.1],[.6,.75,0],[.75,.6,0]];
+  tube(n*.48,P,.045,'#e8899a',{flow:.06,k:4});tube(n*.14,[[.75,.95,0],[.75,-1.15,0]],.065,'#f2d36b',{flow:.12,k:4});
+  tree(n*.08,[.2,.0,.2],[0,-1,0],.25,4,'#ff6b6b',{spr:1.4,a:.4,r:.01})},
+islet(n){for(let k=0;k<60;k++){const a=TAU*R(),b=R()*2-1,r=Math.cbrt(R())*.5,t=R();ell(n*.0085,r*Math.cos(a)*Math.sqrt(1-b*b),r*b,r*Math.sin(a)*Math.sqrt(1-b*b),.07,.07,.07,t<.6?'#ffd27a':t<.9?'#ff6b6b':'#7fd6ff',{fill:1,k:9})}
+  for(let k=0;k<10;k++){const a=k/10*TAU,c=[.95*Math.cos(a),.75*Math.sin(a),(R()-.5)*.4];for(let j=0;j<6;j++){const b=j/6*TAU;ell(n*.006,c[0]+.13*Math.cos(b),c[1]+.13*Math.sin(b),c[2],.07,.07,.07,'#c9a36a',{a:.45})}}
+  tube(n*.06,[[-1.1,-.3,0],[-.3,.1,.1],[.3,-.1,0],[1.1,.3,0]],.025,'#ff4a5a',{flow:.1,k:4})},
+folds(n){const m=n*.55|0;for(let i=0;i<m;i++){const x=-1.2+2.4*R(),z=-.7+1.4*R(),y=.35*Math.sin(x*5+Math.sin(z*3)*1.2)*Math.cos(z*2.2);put(x,y,z,'#7bd389',{a:.7})}
+  for(let k=0;k<70;k++){const x=-1.1+2.2*R(),z=-.6+1.2*R(),y=.35*Math.sin(x*5+Math.sin(z*3)*1.2)*Math.cos(z*2.2);tube(n*.003,[[x,y-.25,z],[x,y,z]],.02,'#b8f08a',{a:.6})}
+  for(let k=0;k<n*.12;k++)put(-1.2+2.4*R(),.5+R()*.5,-.6+1.2*R(),'#c8f08a',{a:.45,k:9});tree(n*.06,[-1.2,-.6,0],[1,.1,0],.45,4,'#ff4a5a',{spr:1,a:.4,flat:1,r:.02})},
+pits(n){for(let k=0;k<n*.18;k++){const x=-1.2+2.4*R(),z=-.6+1.2*R();put(x,.55+.03*Math.sin(x*14)*Math.sin(z*14),z,'#f08a6c',{a:.4})}
+  for(let i=0;i<5;i++)for(let j=0;j<3;j++){const x=-1+i*.5,z=-.4+j*.4,P=[[x,.55,z],[x+.04,.1,z],[x-.04,-.4,z],[x+.03,-.9,z]];tube(n*.035,P,.07,'#f4a989',{a:.6});
+    for(let d=0;d<5;d++){const c=cr(P,.25+d*.15);ell(n*.004,c[0]+.07,c[1],c[2],.035,.035,.035,d%2?'#ff9f7a':'#b48cff',{fill:1})}}
+  for(let k=0;k<n*.08;k++)put(-1.2+2.4*R(),.62+R()*.25,-.6+1.2*R(),'#fff0e0',{a:.3,k:9})},
+villi(n){for(let k=0;k<n*.15;k++)put(-1.2+2.4*R(),-.8,-.7+1.4*R(),'#d9876b',{a:.4});
+  for(let i=0;i<5;i++)for(let j=0;j<4;j++){const x=-1+i*.5+(j%2)*.25,z=-.6+j*.4,P=[[x,-.8,z],[x+.04,0,z],[x,.65,z]];
+    tube(n*.03,P,t=>t>.92?.12*Math.sqrt(Math.max(0,1-(t-.92)/.08*.9)):.12,'#f4a989',{ph:i*.3+j*.2});tube(n*.008,P,.04,'#ff4a5a',{ph:i*.3+j*.2});tube(n*.004,P,.02,'#ffffff',{ph:i*.3+j*.2})}},
+crypts(n){for(let k=0;k<n*.15;k++)put(-1.2+2.4*R(),.7,-.7+1.4*R(),'#d9876b',{a:.35});
+  for(let i=0;i<5;i++)for(let j=0;j<3;j++){const x=-1+i*.5,z=-.45+j*.45;tube(n*.035,[[x,.7,z],[x,-.85,z]],.12,'#d9876b',{a:.6});for(let d=0;d<4;d++)ell(n*.003,x+.12,.4-d*.35,z,.04,.04,.04,'#fff0e0',{fill:1})}
+  for(let k=0;k<60;k++){const c=[-1.2+2.4*R(),.8+R()*.4,-.6+1.2*R()],d=nrm([R()-.5,R()-.5,R()-.5]);tube(n*.002,[[c[0],c[1],c[2]],[c[0]+d[0]*.07,c[1]+d[1]*.07,c[2]+d[2]*.07]],.015,'#9be38a',{k:9})}},
+rbc(n){for(let k=0;k<10;k++){const ph=R();rbc(n*.08,(R()-.5)*1.9,(R()-.5)*1.4,(R()-.5)*.8,.32,R()*3,R()*3,'#ff3b4e',{ph,f:[.1,.05,0]})}
+  const ph=R();ell(n*.08,.1,.05,.1,.36,.36,.36,'#ece8df',{wr:.08,wf:16,ph,a:.6,f:[.05,.05,0]});ell(n*.04,.1,.05,.1,.2,.14,.14,'#b48cff',{fill:1,ph,f:[.05,.05,0]});
+  for(let k=0;k<6;k++){const ph2=R();rbc(n*.006,(R()-.5)*2,(R()-.5)*1.6,(R()-.5)*.8,.08,R()*3,R()*3,'#f2c67a',{ph:ph2,f:[.12,0,0]})}
+  if(MODE=='micro'&&cur===byId.spleen)for(let k=0;k<5;k++)tube(n*.02,[[-1.2,-.9+k*.45,-.5],[1.2,-.9+k*.45+.1,-.5]],.05,'#a35bd6',{a:.45})},
+ovum(n){ell(n*.42,0,0,0,.95,.95,.95,'#ff9ad5',{th:.25});ell(n*.08,0,0,0,1.02,1.02,1.02,'#b48cff',{a:.35});ell(n*.08,-.1,-.1,0,.6,.6,.6,'#ffd6ea',{fill:1,a:.18});
+  ell(n*.12,.35,.2,.1,.22,.22,.22,'#ffe0f0',{fill:1});ell(n*.06,.35,.2,.1,.28,.28,.28,'#ffffff',{a:.5});ell(n*.02,.38,.24,.12,.06,.06,.06,'#ffc46b',{fill:1});
+  for(let k=0;k<n*.08;k++){const a=TAU*R(),b=R()*2-1,r=.32+R()*.15;put(.35+r*Math.cos(a)*Math.sqrt(1-b*b),.2+r*b,.1+r*Math.sin(a)*Math.sqrt(1-b*b),'#ff9ad5',{})}},
+uro(n){for(let i=0;i<14;i++)ell(n*.012,-1.2+i*.18,-.6,0,.08,.08,.08,'#c98b6b',{fill:1});
+  for(let r=0;r<2;r++)for(let i=0;i<10;i++)ell(n*.015,-1.1+i*.24+r*.1,-.32+r*.22,0,.11,.1,.1,'#f2b36b',{fill:1});
+  for(let i=0;i<5;i++)ell(n*.06,-1+i*.5,.3,0,.27,.13,.27,'#f2d36b',{});
+  for(let k=0;k<n*.08;k++)put(-1.3+2.6*R(),.55+R()*.5,-.4+.8*R(),'#fff3b0',{a:.25,k:9});tree(n*.05,[-1.2,-.85,0],[1,0,0],.4,4,'#ff4a5a',{spr:1,a:.5,flat:1,r:.02})},
+cortex(n){const L=[[.97,1,'#ece8df',.08],[.86,.96,'#ffd27a',.14],[.55,.85,'#f5b041',.32],[.4,.54,'#d9873f',.14],[0,.38,'#ff6b4a',.18]];
+  for(const [r0,r1,col,w] of L){const m=n*w|0;for(let i=0;i<m;i++){let th=(R()-.5)*2.2;if(r0==.55)th=Math.round(th*14)/14+(R()-.5)*.02;const rr=r0+(r1-r0)*R();put(rr*Math.sin(th)*1.1,rr*Math.cos(th)-.35,(R()-.5)*.6,col,{a:.8})}}
+  tree(n*.06,[0,.7,0],[0,-1,0],.3,4,'#ff4a5a',{spr:1.2,a:.5,flat:1,r:.02})},
+osteon(n){for(const [x,y] of[[-.55,.3],[.5,.35],[0,-.45]]){tube(n*.03,[[x,y,-.6],[x,y,.6]],.07,'#ff4a5a',{});
+    for(let k=1;k<=5;k++){const r=.1+.075*k,m=n*.035|0;for(let i=0;i<m;i++){const a=TAU*R();put(x+r*Math.cos(a),y+r*Math.sin(a),-.6+1.2*R(),'#ece8df',{a:.5})}
+      if(k<5)for(let j=0;j<4;j++){const a=TAU*R(),rr=r+.037;ell(n*.003,x+rr*Math.cos(a),y+rr*Math.sin(a),-.5+R(),.025,.025,.04,'#ffd27a',{fill:1})}}}
+  for(let k=0;k<n*.1;k++)put(-1.2+2.4*R(),-1+2*R(),-.6+1.2*R(),'#9a97aa',{a:.3})},
+fibre(n){const H=[[0,0],[.37,0],[-.37,0],[.18,.32],[-.18,.32],[.18,-.32],[-.18,-.32]];
+  for(const [y,z] of H){pushT(0,y,z,1,0,0,0);tube(n*.11,[[-1.3,0,0],[1.3,0,0]],.17,'#e0525e',{a:.75});for(let k=0;k<3;k++)ell(n*.004,-.9+k*.9,.16,0,.12,.03,.04,'#b48cff',{fill:1});popT()}
+  B=B.filter(p=>Math.abs(((p[0]+5)*4)%1)<.55||p[3]!==ci('#e0525e'));
+  for(let k=0;k<8;k++){const y=.37+.05*Math.cos(k),z=.05*Math.sin(k*2);tube(n*.006,[[1.3,y,z],[1.9,y+.1*(k-4)/4,z]],.01,'#ffb0b8',{})}},
+epi(n){for(let k=0;k<n*.12;k++)put(-1.2+2.4*R(),.78+R()*.12,-.6+1.2*R(),'#e8c3a0',{a:.5,k:4,f:[0,.08,0]});
+  for(let k=0;k<n*.08;k++)put(-1.2+2.4*R(),.5+R()*.12,-.6+1.2*R(),'#f2c67a',{a:.6});
+  for(let i=0;i<12;i++)for(let r=0;r<2;r++)ell(n*.006,-1.1+i*.2+r*.1,.08+r*.18,(R()-.5)*.8,.08,.08,.08,'#f0a37a',{fill:1,a:.6});
+  for(let i=0;i<20;i++)ell(n*.004,-1.15+i*.12,-.12,(R()-.5)*.8,.04,.06,.04,'#c98b6b',{fill:1});
+  tree(n*.03,[-.5,-.12,0],[0,1,0],.1,3,'#d9a066',{spr:1.5,r:.01});
+  for(let k=0;k<6;k++){const z=-.5+k*.2;tube(n*.025,[[-1.2,-.4,z],[-.6,-.55,z],[0,-.42,z],[.6,-.6,z],[1.2,-.45,z]],.01,'#ece8df',{a:.35})}
+  tube(n*.06,[[.6,.95,0],[.62,.2,0],[.6,-.9,0]],.06,'#d9a066',{});ell(n*.03,.6,-.95,0,.12,.1,.12,'#d9a066',{fill:1});
+  const P=[];for(let i=0;i<40;i++){const t=i/39;P.push([-.6+.12*Math.cos(t*30),-.85+.08*Math.sin(t*30)+(t>.7?(t-.7)*5:0),.12*Math.sin(t*17)])}tube(n*.05,P,.03,'#7fd6ff',{});
+  for(let k=0;k<4;k++)tube(n*.012,circ(-.9+k*.5,-.25,0,.1,'xy').slice(12,25),.012,'#ff4a5a',{flow:.05,k:4})}};
+
+/* ---------- build a target cloud ---------- */
+const N=Math.min(7200,Math.max(3600,Math.round(innerWidth*innerHeight/170)));
+const cache={};let cur=0,L=0;
+function hash(s){let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))%2147483646;return h+1}
+function build(key){if(cache[key])return cache[key];reset();seed=hash(key);const [lv,id]=key.split(':'),i=byId[id],o=D[i];
+  if(lv=='b'){MODE='body';if(o.sysg){shell(N*.42,'#7a7794',{a:.34,k:0});GI=i;KD=o.k;SYS[o.gen](N*.62)}else{shell(N*.5,'#7a7794',{a:.34,k:0});organsIn(N*.56)}}
+  else if(lv=='o'){MODE='organ';GI=i;KD=o.k;if(o.sysg)SYS[o.gen](N);else GEN[o.gen](N)}
+  else{MODE='micro';GI=i;KD=o.micro[3];MIC[o.micro[0]](N)}
+  for(let j=B.length-1;j>0;j--){const k=(R()*(j+1))|0;[B[j],B[k]]=[B[k],B[j]]}
+  if(B.length>N)B.length=N;while(B.length<N){const p=B[(R()*B.length)|0].slice();p[0]+=(R()-.5)*.004;p[1]+=(R()-.5)*.004;B.push(p)}
+  const F=n=>new Float32Array(N),o2={tx:F(),ty:F(),tz:F(),c:new Uint16Array(N),a:F(),s:F(),ph:F(),k:new Uint8Array(N),fx:F(),fy:F(),fz:F(),cx:F(),cy:F(),cz:F(),u:F(),g:new Int16Array(N)};
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;
+  B.forEach((p,j)=>{o2.tx[j]=p[0];o2.ty[j]=p[1];o2.tz[j]=p[2];o2.c[j]=p[3];o2.a[j]=p[4];o2.s[j]=p[5];o2.ph[j]=p[6];o2.k[j]=p[7];o2.fx[j]=p[8];o2.fy[j]=p[9];o2.fz[j]=p[10];o2.cx[j]=p[11];o2.cy[j]=p[12];o2.cz[j]=p[13];o2.u[j]=p[14];o2.g[j]=p[15];
+    x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);z0=Math.min(z0,p[2]);z1=Math.max(z1,p[2])});
+  const cx=(x0+x1)/2,cz=(z0+z1)/2;let rad=0;for(let j=0;j<N;j++)rad=Math.max(rad,Math.hypot(o2.tx[j]-cx,o2.tz[j]-cz));
+  o2.box={cx,cy:(y0+y1)/2,cz,h:y1-y0,rad};o2.bk=[];for(let j=0;j<N;j++)(o2.bk[o2.c[j]]||(o2.bk[o2.c[j]]=[])).push(j);
+  return cache[key]=o2}
+
+/* ---------- render ---------- */
+const cv=$('#c'),ctx=cv.getContext('2d'),hud=$('#hud');
+let W=0,H=0,DPR=1;const px=new Float32Array(N),py=new Float32Array(N),pz=new Float32Array(N),spd=new Float32Array(N);
+for(let i=0;i<N;i++){const a=TAU*Math.random(),b=Math.random()*2-1,r=2+Math.random()*3;px[i]=r*Math.cos(a)*Math.sqrt(1-b*b);py[i]=r*b;pz[i]=r*Math.sin(a)*Math.sqrt(1-b*b);spd[i]=.55+Math.random()*.9}
+let tgt=null,cam={s:60,ox:0,oy:0,cx:0,cy:0,cz:0,ext:2},camT={...cam},yOff=0,pitch=.1,spin=0,drag=null,hover=-1,last=performance.now(),t0=last;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function $(s){return document.querySelector(s)}
+function region(){if(innerWidth>=1100)return{x0:230,x1:W-hud.offsetWidth+10,y0:64,y1:H-20};const top=hud.getBoundingClientRect().top;return{x0:0,x1:W,y0:118,y1:Math.max(220,top+40)}}
+function fit(){if(!tgt)return;const r=region(),b=tgt.box,s=Math.min((r.y1-r.y0)/(b.h*1.1),(r.x1-r.x0)/(2*b.rad*1.12));
+  camT={s,ox:(r.x0+r.x1)/2,oy:(r.y0+r.y1)/2,cx:b.cx,cy:b.cy,cz:b.cz,ext:Math.max(b.h/2,b.rad)};
+  document.body.style.setProperty('--gx',camT.ox+'px');document.body.style.setProperty('--gy',camT.oy+'px')}
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;fit()}
+function proj(x,y,z,o){const cy=Math.cos(o.yaw),sy=Math.sin(o.yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);const X=(x-cam.cx)*cy-(z-cam.cz)*sy,Z=(x-cam.cx)*sy+(z-cam.cz)*cy,Y=(y-cam.cy)*cp-Z*sp,Z2=(y-cam.cy)*sp+Z*cp,pr=4*cam.ext/(4*cam.ext-Z2);
+  return[cam.ox+X*cam.s*pr,cam.oy-Y*cam.s*pr,Z2,pr]}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=RM?0:(now-t0)/1000;
+  const e=1-Math.exp(-dt*3);for(const k in cam)cam[k]+=(camT[k]-cam[k])*e;
+  if(!drag&&!RM&&L==1)spin+=dt*.2;const yaw=yOff+(L==1?spin:(RM?0:.5*Math.sin(t*.22)));
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
+  if(tgt){const T=tgt,em=1-Math.exp(-dt*2.6),sel=cur,dimOthers=L==0&&D[cur].at&&cur!==0,beat=Math.exp(-(((t%.86)/.07)**2))+.6*Math.exp(-((((t%.86)-.25)/.07)**2)),breath=Math.sin(TAU*t/4.6),ps=Math.max(1.1,Math.min(2.6,1.15+cam.s/260)),sz0=ps;
+    const cyw=Math.cos(yaw),syw=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),ext4=4*cam.ext;
+    for(let c=0;c<T.bk.length;c++){const L2=T.bk[c];if(!L2)continue;ctx.fillStyle=pal[c];
+      for(const i of L2){const m=em*spd[i];px[i]+=(T.tx[i]-px[i])*m;py[i]+=(T.ty[i]-py[i])*m;pz[i]+=(T.tz[i]-pz[i])*m;
+        let x=px[i],y=py[i],z=pz[i],a=T.a[i],s=T.s[i];const ph=T.ph[i],u=T.u[i];
+        switch(T.k[i]){
+          case 1:{const f=1-.075*beat;x=T.cx[i]+(x-T.cx[i])*f;y=T.cy[i]+(y-T.cy[i])*f;z=T.cz[i]+(z-T.cz[i])*f;a*=1+.6*beat;break}
+          case 2:{const f=1+.05*breath;x=T.cx[i]+(x-T.cx[i])*f;y=T.cy[i]+(y-T.cy[i])*f;z=T.cz[i]+(z-T.cz[i])*f;break}
+          case 3:{const w=Math.max(0,Math.sin(ph*14-t*5));a*=.32+1.5*w**6;break}
+          case 4:{const v=(t*.45+ph)%1;x+=T.fx[i]*v;y+=T.fy[i]*v;z+=T.fz[i]*v;a*=Math.sin(Math.PI*v);break}
+          case 5:{const f=1+.04*Math.sin(ph*18-t*2.2);x=T.cx[i]+(x-T.cx[i])*f;z=T.cz[i]+(z-T.cz[i])*f;break}
+          case 6:x+=.035*u*Math.sin(t*2.3+ph*6);break;
+          case 7:{const f=1+.025*Math.sin(t*.9);x=T.cx[i]+(x-T.cx[i])*f;y=T.cy[i]+(y-T.cy[i])*f;break}
+          case 8:x=T.cx[i]+(x-T.cx[i])*(1-.06*Math.max(0,Math.sin(t*1.7)));break;
+          case 9:a*=.55+.45*Math.sin(t*2.5+ph*40);break;
+          case 10:{const w=Math.sin(t*.7+ph*TAU);x+=T.fx[i]*w;y+=T.fy[i]*w;z+=T.fz[i]*w;break}}
+        const g=T.g[i];if(dimOthers&&g>=0){if(g===sel){a*=1.25;s*=1.35}else a*=.3}else if(L==0&&g>=0&&cur===0)a*=.9;
+        const X=(x-cam.cx)*cyw-(z-cam.cz)*syw,Z=(x-cam.cx)*syw+(z-cam.cz)*cyw,Y=(y-cam.cy)*cp-Z*sp,Z2=(y-cam.cy)*sp+Z*cp,pr=ext4/(ext4-Z2);
+        const sx=cam.ox+X*cam.s*pr,sy=cam.oy-Y*cam.s*pr;if(sx<-5||sx>W+5||sy<-5||sy>H+5)continue;
+        const d=Math.min(1,Math.max(0,(Z2/cam.ext+1)/2)),q=sz0*s*pr;ctx.globalAlpha=Math.min(1,a*(.45+.55*d));ctx.fillRect(sx-q/2,sy-q/2,q,q)}}
+    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+    if(L==0){const lab=[];if(cur&&D[cur].at)lab.push(cur);if(hover>0&&hover!==cur)lab.push(hover);
+      for(const j of lab){const o=D[j],p=proj(o.at[0],o.at[1],o.at[2],{yaw}),right=p[0]<cam.ox+20,lx=p[0]+(right?1:-1)*Math.max(70,cam.s*.55);
+        ctx.strokeStyle=j===cur?'rgba(236,232,223,.7)':'rgba(236,232,223,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(p[0],p[1],5,0,TAU);ctx.moveTo(p[0]+(right?5:-5),p[1]);ctx.lineTo(lx,p[1]);ctx.stroke();
+        ctx.font='500 11px "IBM Plex Mono", monospace';ctx.textAlign=right?'left':'right';ctx.textBaseline='middle';ctx.fillStyle=j===cur?'#ece8df':'#9a97aa';
+        ctx.lineWidth=4;ctx.strokeStyle='rgba(5,4,11,.85)';ctx.strokeText(o.name,lx+(right?6:-6),p[1]);ctx.fillText(o.name,lx+(right?6:-6),p[1])}}}
+  frame.yaw=yaw;requestAnimationFrame(frame)}
+
+/* ---------- interface ---------- */
+const lvNames=['Body','Organ','Micro'];
+const fmt=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+' million':Math.round(n).toLocaleString('en-US');
+const txChip=o=>o.tx.c||(o.tx.n?`≈ ${fmt(o.tx.n)} transplants a year`:'Not transplanted');
+const logw=n=>n?Math.max(3,Math.log10(n)/Math.log10(2e8)*100):0;
+function setView(){const o=D[cur],key=(L==0?'b:'+(o.sysg?o.id:'body'):L==1?'o:'+o.id:'m:'+o.id);tgt=build(key);fit();
+  $('#size').textContent=L==0?'1.7 m · whole body':L==1?o.size:o.micro[2];
+  $('#pow').textContent=L==0?(cur===0?'≈ 30–37 trillion human cells':o.name+', in place'):L==1?o.cells:o.micro[1];
+  $('#lvchip').textContent=lvNames[L];$('#lvchip').style.color=o.col;
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===L))}
+function fill(){const o=D[cur],st=o.st?STS[o.st]:['Overview','#ece8df'];document.documentElement.style.setProperty('--acc',o.col);
+  $('#title').textContent=o.name;
+  $('#chips').innerHTML=`<span class="chip" style="color:${st[1]}">${st[0]}</span><span class="chip" style="color:#ece8df">${txChip(o)}</span><span class="chip" style="color:#b9b5c8">Artificial: ${o.syn[0]}</span>`+(o.sh[0]!=='None'?`<span class="chip" style="color:${LV[o.sh[0]]}">Shortage: ${o.sh[0]}</span>`:'');
+  $('#meta').innerHTML=`<b>${o.sys}</b>`+(o.live?` · Can you live without it? ${o.live}`:'');
+  $('#note').textContent=o.note;
+  $('#details').innerHTML=[['Composition',o.comp],['Characteristics',o.chars],['Function',o.func]].map(([h,p])=>`<div><h2>${h}</h2><p>${p}</p></div>`).join('');
+  $('#tx').innerHTML=`<div><h2>Transplants a year</h2><span class="big">${o.tx.n?'≈ '+fmt(o.tx.n):'None'}</span><div class="bar" title="log scale"><i style="width:${logw(o.tx.n)}%"></i></div><p>${o.tx.t}</p></div>`+
+    `<div><h2>Artificial version</h2><span class="lvl" style="color:#ece8df">${o.syn[0]}</span><p>${o.syn[1]}</p></div>`+
+    `<div><h2>Shortage</h2><span class="lvl" style="color:${LV[o.sh[0]]}">${o.sh[0]}</span><p>${o.sh[1]}</p></div>`;
+  document.querySelectorAll('.ladder button').forEach(b=>b.classList.toggle('on',+b.dataset.i===cur));
+  $('#sl').value=cur;$('#sl').setAttribute('aria-valuetext',o.name)}
+let ft=null;
+function select(i,instant){cur=(i+D.length)%D.length;const r=$('#read');
+  if(instant||RM){fill()}else{r.classList.add('out');clearTimeout(ft);ft=setTimeout(()=>{fill();r.classList.remove('out');fit()},260)}
+  setView();try{history.replaceState(null,'','#'+D[cur].id)}catch(e){}
+  const lb=document.querySelector('.ladder button.on');if(lb)lb.scrollIntoView({block:'nearest'})}
+function setLevel(l){if(l===L)return;L=l;setView()}
+
+/* the tour: body, organ, micro, then a pause for a fact */
+let touring=false,tq=[];const fk={};
+const clearT=()=>{tq.forEach(clearTimeout);tq=[]};
+function runStop(){clearT();setLevel(0);tq.push(setTimeout(()=>setLevel(1),2600),setTimeout(()=>setLevel(2),8200),setTimeout(()=>openFact(true),13200))}
+function tourOn(on){touring=on;$('#play').setAttribute('aria-pressed',on);$('#play').textContent=on?'Pause tour':'Tour';clearT();if(on){closeFact();runStop()}}
+function openFact(auto){const o=D[cur];fk[cur]=(fk[cur]??-1)+1;$('#fact').textContent=o.facts[fk[cur]%o.facts.length];
+  const st=o.st?STS[o.st]:['Overview','#ece8df'];$('#ftag').textContent=st[0];$('#ftag').style.color=st[1];
+  $('#pk').textContent='Pause · '+o.name;$('#pause').hidden=false;const dur=auto?8000:14000,f=$('#pfill');
+  f.style.transition='none';f.style.transform='scaleX(1)';f.offsetWidth;f.style.transition=`transform ${dur}ms linear`;f.style.transform='scaleX(0)';
+  tq.push(setTimeout(()=>{closeFact();if(touring){select(cur+1);runStop()}},dur))}
+function closeFact(){$('#pause').hidden=true}
+
+/* ladder, ticks, ledger */
+let lh='',lastReg='';D.forEach((o,i)=>{if(o.reg!==lastReg){lh+=`<h3>${o.reg}</h3>`;lastReg=o.reg}const c=o.st?STS[o.st][1]:'#ece8df';lh+=`<button data-i="${i}"><i style="color:${c}"></i>${o.name}</button>`});$('#ladder').innerHTML=lh;
+$('#sl').max=D.length-1;
+$('#ticks').innerHTML=[['body','Body'],['heart','Heart'],['liver','Liver'],['kidneys','Kidneys'],['bladder','Bladder'],['nerves','Nerves'],['skin','Skin']].map(([id,nm],j)=>{const i=byId[id];return`<i data-i="${i}" class="${j%2?'minor':''}" style="left:${i/(D.length-1)*100}%">${nm}</i>`}).join('');
+function ledger(){const L2=D.slice(1),cnt={vital:0,one:0,med:0,without:0};L2.forEach(o=>cnt[o.st]++);
+  $('#tally').innerHTML=Object.keys(STS).map(k=>`<div style="color:${STS[k][1]}"><b>${cnt[k]}</b><span>${STS[k][0]}</span></div>`).join('');
+  $('#lsum').textContent=`Of the ${L2.length} organs and systems in this atlas, ${cnt.without} can go entirely and ${cnt.med} can go if a pill, pump or drip takes over. For the ${cnt.vital+cnt.one} you cannot lose, only kidneys have a lasting machine substitute.`;
+  $('#lbody').innerHTML=L2.map(o=>{const i=byId[o.id];return`<tr class="go" data-i="${i}"><td data-l="Organ"><a class="nm" href="#${o.id}">${o.name}</a></td><td data-l="Live without it?"><span style="color:${STS[o.st][1]}">${STS[o.st][0]}</span></td>
+    <td class="n" data-l="Transplants a year">${o.tx.n?'≈ '+fmt(o.tx.n):'None'}<span class="mini"><i style="width:${logw(o.tx.n)}%"></i></span></td><td data-l="Artificial">${o.syn[0]}</td><td data-l="Shortage"><span style="color:${LV[o.sh[0]]}">${o.sh[0]}</span></td></tr>`}).join('')}
+function openLedger(on){ledger();$('#ledger').hidden=!on;if(on)$('#lclose').focus()}
+
+/* events */
+$('#prev').onclick=()=>{select(cur-1);if(touring)runStop()};
+$('#next').onclick=()=>{select(cur+1);if(touring)runStop()};
+$('#play').onclick=()=>tourOn(!touring);
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{tourOn(false);closeFact();setLevel(+b.dataset.l)});
+$('#factb').onclick=()=>{clearT();if(touring)tourOn(false);openFact(false)};
+$('#fmore').onclick=()=>{clearT();openFact(touring)};
+$('#fgo').onclick=()=>{clearT();closeFact();if(touring){select(cur+1);runStop()}};
+$('#ledb').onclick=()=>{tourOn(false);openLedger(true)};$('#lclose').onclick=()=>openLedger(false);
+$('#lbody').onclick=e=>{const tr=e.target.closest('tr');if(!tr)return;e.preventDefault();openLedger(false);select(+tr.dataset.i);setLevel(1)};
+$('#info').onclick=()=>{const r=$('#read'),on=!r.classList.contains('open');r.classList.toggle('open',on);$('#info').setAttribute('aria-expanded',on);setTimeout(fit,30)};
+$('#ladder').onclick=e=>{const b=e.target.closest('button');if(!b)return;tourOn(false);select(+b.dataset.i)};
+$('#ticks').onclick=e=>{const b=e.target.closest('i');if(b){tourOn(false);select(+b.dataset.i)}};
+$('#sl').oninput=e=>{tourOn(false);select(+e.target.value)};
+function pick(cx,cy){if(L!==0)return -1;let best=-1,bd=34;D.forEach((o,i)=>{if(!o.at||i===0)return;const p=proj(o.at[0],o.at[1],o.at[2],{yaw:frame.yaw||0}),d=Math.hypot(p[0]-cx,p[1]-cy);if(d<bd){bd=d;best=i}});return best}
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,y0:yOff,p0:pitch,moved:false};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;yOff=drag.y0+dx*.008;pitch=Math.max(-.6,Math.min(.7,drag.p0+dy*.004))}
+  else if(e.pointerType==='mouse'){const h=pick(e.clientX,e.clientY);hover=h;cv.style.cursor=h>0?'pointer':'grab'}});
+cv.addEventListener('pointerup',e=>{if(drag&&!drag.moved){const h=pick(e.clientX,e.clientY);if(h>0){tourOn(false);closeFact();select(h)}}drag=null});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){closeFact();openLedger(false);return}if(!$('#ledger').hidden)return;
+  if(e.key==='ArrowRight'){select(cur+1);if(touring)runStop()}else if(e.key==='ArrowLeft'){select(cur-1);if(touring)runStop()}
+  else if(e.key==='1'||e.key==='2'||e.key==='3'){tourOn(false);setLevel(+e.key-1)}else if(e.key==='f'){$('#factb').click()}else if(e.key==='l'){$('#ledb').click()}
+  else if(e.key===' '&&e.target===document.body){e.preventDefault();tourOn(!touring)}});
+addEventListener('hashchange',()=>{const i=byId[location.hash.slice(1)];if(i!=null&&i!==cur)select(i)});
+addEventListener('resize',resize);
+const hro=new ResizeObserver(()=>fit());hro.observe(hud);
+
+/* a live tally since the page opened */
+setInterval(()=>{const s=(performance.now()-t0)/1000;$('#rate').textContent=`Since you arrived: ${fmt(s*70/60)} heartbeats · ${fmt(s*2.3e6)} new red cells`},500);
+
+function start(d){const h=byId[location.hash.slice(1)];cur=h!=null?h:(d&&d.cur)||0;L=(d&&d.L)||0;resize();select(cur,true);setView();requestAnimationFrame(frame)}
+window.claude?.hot?.snapshot?.(()=>({cur,L}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
