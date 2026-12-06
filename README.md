@@ -1,6 +1,6 @@
 # Human Body
 
-An interactive particle atlas of the human body. One cloud of particles folds into the whole body, then each organ, then the microscopic unit that does its work (nephron, alveoli, neuron, liver lobule and more).
+An interactive 3D atlas of the human body, rendered with three.js. Lit, solid organs sit inside a glass outline of the body; each one opens into a close-up of the organ, then the microscopic unit that does its work (nephron, alveoli, neuron, liver lobule and more).
 
 For each of 25 organs and systems: composition, characteristics and function; whether you can live without it; transplants a year; whether an artificial version exists; and how serious the donor shortage is. A guided tour pauses on facts, and the Ledger compares every organ in one table with sources.
 
